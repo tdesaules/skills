@@ -1,0 +1,192 @@
+# Python frontend; HTTP backend; target: 2 x H100 80 GB.
+apiVersion: serving.kserve.io/v1alpha2
+kind: LLMInferenceService
+metadata:
+  namespace: genai
+  name: gemma-4-26b-a4b-it
+spec:
+  replicas: 1
+  model:
+    uri: hf://google/gemma-4-26B-A4B-it
+    name: gemma-4-26b-a4b-it
+  parallelism:
+    tensor: 2
+  router:
+    route: {}
+  template:
+    containers:
+      - name: main
+        image: docker.io/vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+        command: ["vllm"]
+        args:
+          - serve
+          - google/gemma-4-26B-A4B-it
+          # vllm.option: --dtype
+          # vllm.effect: Selects the computation dtype independently of checkpoint weight quantization.
+          # vllm.default: auto.
+          # vllm.choice: bfloat16 | Keep BF16 compute for this GPU profile.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --dtype
+          - --dtype
+          - "bfloat16"
+          # vllm.option: --enable-auto-tool-choice
+          # vllm.effect: Allows automatic tool selection when requested by the client.
+          # vllm.default: Disabled.
+          # vllm.choice: Enable | Expose tool calling for agent traffic.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --enable-auto-tool-choice
+          - --enable-auto-tool-choice
+          # vllm.option: --enable-chunked-prefill
+          # vllm.effect: Splits long prefills across scheduler iterations.
+          # vllm.default: Enabled for this generation profile.
+          # vllm.choice: Enable | Interleave long RAG prefills with ongoing generation.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --enable-chunked-prefill
+          - --enable-chunked-prefill
+          # vllm.option: --enable-force-include-usage
+          # vllm.effect: Includes usage accounting even when the client omits the request for usage.
+          # vllm.default: Disabled.
+          # vllm.choice: Enable | Keep usage visible for streaming clients.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --enable-force-include-usage
+          - --enable-force-include-usage
+          # vllm.option: --enable-log-requests
+          # vllm.effect: Enables request logging in the API frontend.
+          # vllm.default: Disabled.
+          # vllm.choice: Enable | Record requests at the service logging level.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --enable-log-requests
+          - --enable-log-requests
+          # vllm.option: --enable-per-request-metrics
+          # vllm.effect: Includes request timing metrics in API responses.
+          # vllm.default: Disabled.
+          # vllm.choice: Enable | Expose request timing alongside engine metrics.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --enable-per-request-metrics
+          - --enable-per-request-metrics
+          # vllm.option: --enable-prefix-caching
+          # vllm.effect: Reuses cached KV blocks for matching prompt prefixes.
+          # vllm.default: Enabled for this generation profile.
+          # vllm.choice: Enable | Reuse repeated system prompts and tool definitions.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --enable-prefix-caching
+          - --enable-prefix-caching
+          # vllm.option: --enable-request-id-headers
+          # vllm.effect: Enables the X-Request-Id response header.
+          # vllm.default: Disabled.
+          # vllm.choice: Enable | Correlate client requests with logs.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --enable-request-id-headers
+          - --enable-request-id-headers
+          # vllm.option: --kv-cache-dtype
+          # vllm.effect: Selects the data type used for cached keys and values.
+          # vllm.default: auto.
+          # vllm.choice: auto | Retain backend selection; weight format does not determine cache precision.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --kv-cache-dtype
+          - --kv-cache-dtype
+          - "auto"
+          # vllm.option: --logging-config.log_level
+          # vllm.effect: Sets the built-in vLLM logging level.
+          # vllm.default: VLLM_LOGGING_LEVEL, normally INFO.
+          # vllm.choice: INFO | Keep request logging at the service baseline.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --logging-config.log_level
+          - --logging-config.log_level
+          - "INFO"
+          # vllm.option: --max-model-len
+          # vllm.effect: Caps combined input and output tokens per sequence.
+          # vllm.default: Derived from checkpoint configuration.
+          # vllm.choice: 262144 | Use the declared native maximum; not a concurrency guarantee.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --max-model-len
+          - --max-model-len
+          - "262144"
+          # vllm.option: --max-num-batched-tokens
+          # vllm.effect: Caps tokens processed in one scheduler iteration.
+          # vllm.default: Resolved for the hardware and serving context.
+          # vllm.choice: 4096 | Bound prefill chunks for mixed chat, agent and RAG traffic.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --max-num-batched-tokens
+          - --max-num-batched-tokens
+          - "4096"
+          # vllm.option: --max-num-seqs
+          # vllm.effect: Limits scheduled sequences per iteration, not HTTP admissions.
+          # vllm.default: Resolved for the hardware and serving context.
+          # vllm.choice: 32 | Leave headroom above 16 nominal in-flight requests per replica.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --max-num-seqs
+          - --max-num-seqs
+          - "32"
+          # vllm.option: --otlp-traces-endpoint
+          # vllm.effect: Exports traces to an OTLP collector.
+          # vllm.default: No trace endpoint.
+          # vllm.choice: http://grafana-alloy.namespace.svc.cluster.local:4318/v1/traces | Example HTTP/protobuf collector; replace the namespace for deployment.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --otlp-traces-endpoint
+          - --otlp-traces-endpoint
+          - "http://grafana-alloy.namespace.svc.cluster.local:4318/v1/traces"
+          # vllm.option: --port
+          # vllm.effect: Sets the API listening port.
+          # vllm.default: 8000.
+          # vllm.choice: 8000 | Match the KServe backend and Docker port mapping.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --port
+          - --port
+          - "8000"
+          # vllm.option: --prefix-caching-hash-algo
+          # vllm.effect: Selects the hash for reusable prefix blocks.
+          # vllm.default: sha256.
+          # vllm.choice: sha256 | Make the cache key algorithm explicit.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --prefix-caching-hash-algo
+          - --prefix-caching-hash-algo
+          - "sha256"
+          # vllm.option: --reasoning-parser
+          # vllm.effect: Parses reasoning output into the corresponding API field.
+          # vllm.default: No explicit parser.
+          # vllm.choice: gemma4 | Match the checkpoint's reasoning format.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --reasoning-parser
+          - --reasoning-parser
+          - "gemma4"
+          # vllm.option: --revision
+          # vllm.effect: Selects the Hub model revision.
+          # vllm.default: Hub default revision.
+          # vllm.choice: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 | Pin the reviewed checkpoint rather than tracking main.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --revision
+          - --revision
+          - "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+          # vllm.option: --served-model-name
+          # vllm.effect: Sets the model identifiers accepted by the API.
+          # vllm.default: The model argument.
+          # vllm.choice: gemma-4-26b-a4b-it publishers/genai/models/gemma-4-26b-a4b-it | Expose a short primary name and the genai KServe routing alias.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --served-model-name
+          - --served-model-name
+          - "gemma-4-26b-a4b-it"
+          - "publishers/genai/models/gemma-4-26b-a4b-it"
+          # vllm.option: --tensor-parallel-size
+          # vllm.effect: Sets tensor-parallel ranks per model instance.
+          # vllm.default: 1.
+          # vllm.choice: 2 | Match the allocated GPUs: 2 x H100 80 GB.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --tensor-parallel-size
+          - --tensor-parallel-size
+          - "2"
+          # vllm.option: --tokenizer-mode
+          # vllm.effect: Selects how the tokenizer is loaded.
+          # vllm.default: auto.
+          # vllm.choice: auto | Use the checkpoint tokenizer with automatic implementation selection.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --tokenizer-mode
+          - --tokenizer-mode
+          - "auto"
+          # vllm.option: --tool-call-parser
+          # vllm.effect: Parses generated tool calls into structured API objects.
+          # vllm.default: No explicit parser.
+          # vllm.choice: gemma4 | Match the tool syntax of google/gemma-4-26B-A4B-it.
+          # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --tool-call-parser
+          - --tool-call-parser
+          - "gemma4"
+        env:
+          - name: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL
+            value: "http/protobuf"
+          - name: OTEL_SERVICE_NAME
+            value: "gemma-4-26b-a4b-it"
+          - name: OTEL_TRACES_SAMPLER
+            value: "parentbased_always_on"
+          - name: VLLM_SERVER_DEV_MODE
+            value: "0"
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+        resources:
+          requests:
+            cpu: "8"
+            memory: 32Gi
+            nvidia.com/gpu: "2"
+          limits:
+            cpu: "16"
+            memory: 64Gi
+            nvidia.com/gpu: "2"

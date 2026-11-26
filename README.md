@@ -17,6 +17,7 @@ see [LICENSE](LICENSE).
 | [github-actions](github-actions/SKILL.md) | Separate CI/release/maintenance workflows, dedicated Docker actions, allowlisted runtime bases, GHCR releases |
 | [helm](helm/SKILL.md) | Charts, values, templates, dependencies, releases |
 | [skill](skill/SKILL.md) | Portable skill authoring, validation, evaluation |
+| [vllm](vllm/SKILL.md) | Model, quantization and image selection; annotated vLLM Docker and KServe serving configurations |
 
 The `container` skill owns the base-image allowlist (all build and runtime stages).
 `helm` and `github-actions` refer to it for image-selection/build policy. Application
