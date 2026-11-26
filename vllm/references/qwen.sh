@@ -1,5 +1,5 @@
 #!/bin/sh
-# Python frontend; target: 2 x H100 80 GB. Match the collector address to the host network.
+# Python frontend; target: 2 GPUs. Match the collector address to the host network.
 docker run --rm --name qwen3-8-27b-fp8 \
   --gpus 2 --shm-size 1g -p 8000:8000 \
   -e OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf \

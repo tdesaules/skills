@@ -11,7 +11,7 @@ license: GPL-3.0-or-later
 
 # Configure vLLM serving
 
-Produce a configuration for the user's actual checkpoint, hardware, workload
+Produce a configuration for the user's checkpoint, workload
 and frontend. The defaults below are the user's serving policy, not universal
 vLLM recommendations. Answer in the user's language; write configuration
 comments in English.
@@ -20,8 +20,11 @@ comments in English.
 
 - Ask explicitly **“Which frontend: Python or Rust?”** unless already specified.
   Distinguish the API frontend from the engine, hardware backend and client SDK.
-- Identify generation/chat, embedding or reranking; CPU architecture and allowed
-  cores/RAM, or GPU model/count/VRAM per replica, sharing, topology and driver.
+- Identify generation/chat, embedding or reranking. Use hardware details only
+  when already supplied by the user or their manifest. Do not ask for the
+  target hardware, its specifications, or a hardware validation. If details
+  are absent, proceed with a documented recipe or upstream default and label
+  its deployment assumptions; do not present example hardware as required.
   Ask for KServe version, namespace, backend TLS, model source (Hub or mounted
   snapshot), and needed modalities. Preserve supplied answers.
 - For mixed chat/agent/RAG, propose 16 concurrent in-flight requests **per
@@ -57,7 +60,7 @@ comments in English.
 4. Report native weight precision and the exact alternative artifacts in the
    same repo (revision/subfolder if applicable), then separate official sibling
    repos from community conversions. If precision was not specified, **ask**
-   after giving the available hardware-compatible choices and recommendation.
+   after explaining the available formats and any documented backend requirements.
    BF16 weights, FP8/NVFP4/MXFP8/MXFP4 checkpoints, compute `--dtype` and
    `--kv-cache-dtype` are distinct decisions. Do not add `--quantization`
    merely because the checkpoint declares its own method.
@@ -81,11 +84,11 @@ visible explicit defaults when setting them preserves the intended behavior.
 | --- | --- |
 | `--served-model-name`, `--tokenizer-mode` | Literal stable API alias and `auto` unless the checkpoint calls for a specific tokenizer. Preserve required KServe routing aliases. |
 | `--max-model-len` | Native declared input + output maximum, not an extended RoPE length. Disclose a recipe/hardware limit instead of claiming the maximum fits. |
-| `--tensor-parallel-size` | Match allocated ranks to actual topology. TP2 for one Gemma replica on two dedicated H100 80 GB GPUs; not a global default. |
+| `--tensor-parallel-size` | Use the supplied allocation if known; otherwise propose the recipe’s TP or the upstream default of 1. Keep GPU count and TP consistent without assuming a device model. |
 | `--dtype`, `--kv-cache-dtype` | Verify compute dtype separately from weight format; start with checkpoint-compatible compute and `auto` KV unless evidence warrants another choice. |
 | `--max-num-seqs`, `--max-num-batched-tokens` | Start at 32 sequences and 4096 scheduler tokens per iteration for mixed generation; not 32 maximum-length sessions or a 4096-token prompt limit. |
 | Chunked prefill and prefix caching | Propose both for that traffic, `sha256` for prefix keys. For shared services ask about isolation. If the site's SaltGuard is required, include its actual mount, middleware, `PYTHONPATH` and salt policy; hashing alone is not isolation. Check frontend compatibility. |
-| `--gpu-memory-utilization` | Dedicated GPU + extensible KV cache: omit. With that mode disabled use **0.95** as site policy; upstream v0.34.0 resolves unset to 1.0/0.92 respectively. Recheck other releases. Ask about competing allocations on shared GPUs. |
+| `--gpu-memory-utilization` | Dedicated GPU + extensible KV cache: omit. With that mode disabled use **0.95** as site policy; upstream v0.34.0 resolves unset to 1.0/0.92 respectively. Recheck other releases. Account for competing allocations if specified. |
 
 Use model-specific parsers and templates; a local chat template must exist in
 the image or be mounted. Set special load/config formats, attention backend,
@@ -132,8 +135,8 @@ image digest identifies a registry artifact, not a runtime qualification.
 
 | Model | Selection evidence | Example files |
 | --- | --- | --- |
-| Gemma 4 26B A4B IT, BF16, 2 × H100 | [Config](https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/config.json); native 262144, Gemma parsers | [Manifest](references/gemma.yaml) · [Docker](references/gemma.sh) |
-| Qwen3.8 27B FP8, 2 × H100 | [Recipe](https://recipes.vllm.ai/Qwen/Qwen3.8-27B?variant=fp8); Python/stable proposal rather than its specialized image/Rust profile; native 262144 without YaRN | [Manifest](references/qwen.yaml) · [Docker](references/qwen.sh) |
+| Gemma 4 26B A4B IT, BF16, TP2 | [Config](https://huggingface.co/google/gemma-4-26B-A4B-it/blob/main/config.json); native 262144, Gemma parsers | [Manifest](references/gemma.yaml) · [Docker](references/gemma.sh) |
+| Qwen3.8 27B FP8, TP2 | [Recipe](https://recipes.vllm.ai/Qwen/Qwen3.8-27B?variant=fp8); Python/stable proposal rather than its specialized image/Rust profile; native 262144 without YaRN | [Manifest](references/qwen.yaml) · [Docker](references/qwen.sh) |
 | Inkling 2 Mini NVFP4, 1 × GB200 | [Recipe](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini); support postdates v0.34.0, TP1 at 1048576 on GB200, bundled DSpark omitted | [Manifest](references/inkling.yaml) · [Docker](references/inkling.sh) |
-| Nanbeige4.3 33B, BF16, 4 × H100 | [Publisher](https://huggingface.co/Nanbeige/Nanbeige4.3-33B); TP4, 524288 and Qwen parsers despite the Llama architecture | [Manifest](references/nanbeige.yaml) · [Docker](references/nanbeige.sh) |
+| Nanbeige4.3 33B, BF16, TP4 | [Publisher](https://huggingface.co/Nanbeige/Nanbeige4.3-33B); TP4, 524288 and Qwen parsers despite the Llama architecture | [Manifest](references/nanbeige.yaml) · [Docker](references/nanbeige.sh) |
 | Ripple 65B Preview NVFP4, 1 × B300 | [Recipe](https://recipes.vllm.ai/ricursiveAI/Ripple-65B-Preview?variant=default); TP1, native 2097152; checkpoint fit alone does not establish full-context capacity | [Manifest](references/ripple.yaml) · [Docker](references/ripple.sh) |

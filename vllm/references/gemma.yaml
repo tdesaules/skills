@@ -1,4 +1,4 @@
-# Python frontend; HTTP backend; target: 2 x H100 80 GB.
+# Python frontend; HTTP backend; target: 2 GPUs.
 apiVersion: serving.kserve.io/v1alpha2
 kind: LLMInferenceService
 metadata:
@@ -151,7 +151,7 @@ spec:
           # vllm.option: --tensor-parallel-size
           # vllm.effect: Sets tensor-parallel ranks per model instance.
           # vllm.default: 1.
-          # vllm.choice: 2 | Match the allocated GPUs: 2 x H100 80 GB.
+          # vllm.choice: 2 | Match the allocated GPUs: 2 GPUs.
           # vllm.source: https://docs.vllm.ai/en/stable/cli/serve/ | --tensor-parallel-size
           - --tensor-parallel-size
           - "2"
