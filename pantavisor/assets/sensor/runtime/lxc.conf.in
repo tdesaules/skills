@@ -1,0 +1,13 @@
+lxc.uts.name = ${name}
+lxc.init.cmd = /usr/sbin/init.lxc.static --name ${name} -- /usr/libexec/pantavisor/sensor-init
+lxc.rootfs.path = overlay:/volumes/${name}/root.squashfs:/volumes/${name}/lxc-overlay/upper
+lxc.mount.auto = proc:mixed sys:ro cgroup:ro
+lxc.autodev = 1
+lxc.tty.max = 0
+lxc.pty.max = 8
+lxc.console.path = none
+lxc.signal.halt = SIGTERM
+lxc.net.0.type = empty
+lxc.cap.drop = sys_module sys_rawio sys_boot sys_time
+lxc.cgroup2.memory.max = 134217728
+lxc.mount.entry = /volumes/${name}/data data none bind,create=dir 0 0

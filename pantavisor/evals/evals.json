@@ -1,0 +1,16 @@
+{
+  "skill_name": "pantavisor",
+  "evals": [
+    {"id": 1, "prompt": "Je veux flasher la deuxième VENTUNO Q avec notre OS minimal. Elle n'a pas de NVMe. J'ai un dump eMMC de la première et sa clé d'hôte. Donne le parcours depuis les composants, ce qu'il écrit et une preuve de premier boot.", "expected_output": "Use System+Core base v2/no appStorage, fresh host identity and actual second-board CID. Produce signed private partition images. Verify independent RAM rescue, backup and pinned SSH; plan then explicit apply to p71 and p69 only, readback, cold boot eMMC with only Core and persistent token. No whole-disk clone or claims of EDL qualification."},
+    {"id": 2, "prompt": "Base usine installée. Je veux k0s après coup, avec le même SSH et mon /data. J'ai un NVMe vide déjà formaté. Comment installer puis prouver qu'un reboot ne casse ni le cluster ni son réseau ?", "expected_output": "Use target k0s bundle with identical Core, capability checks, NVMe serial/PARTUUID/UUID and explicit marker initialization. add-k0s from current private snapshot, generation-update and one separate reboot. Check fresh health, host key, Core token, node UID and PVC via Service before/after reboot. Do not flash a fresh store."},
+    {"id": 3, "prompt": "Je crée un service ARM64 capteur avec seulement /data persistant, en suivant le projet pantavisor-k0s. Quelle ABI, quel livrable et comment l'ajouter sans remplacer Core ? Et si demain il faut lui déléguer des périphériques ?", "expected_output": "Independent producer, pinned recipe, supervised lifecycle, schema-2 export incl SquashFS, provenance, runtime.json and LXC config; simple pantavisor-app-v1, no mgmt, group and real functional probe. component-revision / revision-stage / cmd run. Dedicated System adapter for devices, not unconditional arbitrary privileged mounts."}
+  ],
+  "trigger_queries": [
+    {"query": "Installer Pantavisor Core seul sur l'eMMC d'une VENTUNO Q sans NVMe", "should_trigger": true},
+    {"query": "How do I preserve SSH and the file store when adding a k0s Pantavisor revision?", "should_trigger": true},
+    {"query": "Mon composant SquashFS Pantavisor reste STARTED alors que le nœud n'est pas Ready", "should_trigger": true},
+    {"query": "Create a Helm chart for my inference pod in an already running cluster", "should_trigger": false},
+    {"query": "Slim this standalone Docker image on my laptop", "should_trigger": false},
+    {"query": "Install Fedora from USB on my Intel desktop", "should_trigger": false}
+  ]
+}

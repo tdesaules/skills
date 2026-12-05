@@ -1,19 +1,43 @@
 # Evaluation workflow
 
-The eight `evals/evals.json` files contain behavioral prompts and six activation
+The `evals/evals.json` files contain behavioral prompts and labeled activation
 queries each. GitHub Actions has eleven behavioral cases, including multi-workflow routing,
 prepare/tag separation, maintenance isolation, qualification evidence and advisory
-security failures and needs-based runtime selection; other
-skills have four initial cases each. Inline scenarios need no additional files unless the case explicitly
+security failures and needs-based runtime selection. Pantavisor has three task
+cases and six activation queries. Inline scenarios need no additional files unless the case explicitly
 asks for a disposable fixture. Prepare those fixtures before running either arm;
 give both arms identical copies. Record the resulting task prompt separately from
 fixture setup instructions, especially for Git tests.
 
 ## Current status
 
-These initial cases have been syntax-checked, not run as a model benchmark.
+Unless a skill-specific result is listed below, these initial cases have been
+syntax-checked, not run as a model benchmark.
 No activation rate or output-quality improvement is claimed. Structural validation
 and validator unit tests are independent evidence described in the review report.
+
+### Pantavisor smoke evaluation (2026-12-05)
+
+OpenCode 2.4.1, `openai/gpt-6.2-astra`, fresh disposable checkout per prompt,
+no physical device. Six activation queries, one run initially and two after
+clarifying CLI prefixes. Completed `skill` tool calls showed 9/9 positive loads
+and 0/9 Pantavisor loads on the three negative queries across those iterations.
+This is a small trigger smoke test, not a held-out generalization estimate.
+
+The three task prompts were also run with and without the project skill. The
+final comparison restricted references to the exercise: a baseline in the
+first iteration searched adjacent temporary directories and was excluded.
+
+| Case | With skill (final answers reviewed) | Without skill |
+| --- | --- | --- |
+| Second-board factory | Chose fresh SSH identity, v2 base, signed images, read-only plan, p71 then p69 and a cold-boot check | Avoided cloning secrets; no project tooling or exact partition contract |
+| Add k0s | Kept Core snapshot, checked all three NVMe identities, separated stage/reboot and re-read PVC via DNS | Kept SSH but suggested mounting under `/data/k0s`, missed the marker and node UID/PVC proof |
+| New sensor component | Named simple ABI, schema-2 export, stage/run split and dedicated adapter boundary | Proposed an OCI/`pvr app add` flow rather than this repository's producer ABI |
+
+Initial sample outputs used bare System subcommand names. The revised skill
+distinguishes `python3 -m tools.pvbuild` on the workstation from `pvcontrol` in
+Core; all three cases were rerun. These are response/activation observations,
+not evidence that the evaluation agent flashed hardware.
 
 ### devenv template checks
 

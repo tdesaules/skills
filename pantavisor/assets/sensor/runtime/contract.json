@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "pantavisor-app-v1",
+  "architecture": "arm64",
+  "entrypoint": ["/usr/sbin/init.lxc.static", "--name", "sensor", "--", "/usr/libexec/pantavisor/sensor-init"],
+  "requires": [],
+  "provides": [],
+  "configuration": [],
+  "persistentTargets": ["/data"]
+}

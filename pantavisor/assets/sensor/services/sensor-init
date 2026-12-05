@@ -1,0 +1,14 @@
+#!/bin/sh
+# Demonstration service: permanent /data is supplied by Pantavisor/LXC.
+set -eu
+umask 077
+mkdir -p /data
+date -u >> /data/starts
+child=''
+stop() {
+    trap - TERM INT
+    if [ -n "$child" ]; then kill "$child" 2>/dev/null || :; wait "$child" || :; fi
+    exit 0
+}
+trap stop TERM INT
+while :; do sleep 60 & child=$!; wait "$child"; done

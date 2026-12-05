@@ -16,6 +16,7 @@ see [LICENSE](LICENSE).
 | [devenv](devenv/SKILL.md) | QEMU/Fedora CoreOS via the .devenv Git submodule, local config.k, Task integration and VM lifecycle |
 | [github-actions](github-actions/SKILL.md) | Separate CI/release/maintenance workflows, dedicated Docker actions, allowlisted runtime bases, GHCR releases |
 | [helm](helm/SKILL.md) | Charts, values, templates, dependencies, releases |
+| [pantavisor](pantavisor/SKILL.md) | Factory System + Core, post-install components, Ventuno OTA/recovery and independent image producers |
 | [skill](skill/SKILL.md) | Portable skill authoring, validation, evaluation |
 | [vllm](vllm/SKILL.md) | Model, quantization and image selection; annotated vLLM Docker and KServe serving configurations |
 
