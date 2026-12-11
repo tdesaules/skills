@@ -1,12 +1,13 @@
 FROM docker.io/library/alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad AS build
-RUN apk add --no-cache go=1.25.10-r0 nodejs=24.22.3-r0 npm=11.11.0-r0
+ARG NODEJS_VERSION=24.24.0-r0
+RUN apk add --no-cache go=1.25.10-r0 "nodejs=${NODEJS_VERSION}" npm=11.11.0-r0
 WORKDIR /src
 COPY main.go ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /entrypoint main.go
 WORKDIR /opt/markdownlint
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --omit=dev
-RUN apk --root /runtime --initdb --no-cache --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories add nodejs=24.22.3-r0
+RUN apk --root /runtime --initdb --no-cache --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories add "nodejs=${NODEJS_VERSION}"
 RUN mkdir -p /runtime/tmp && chmod 1777 /runtime/tmp
 
 FROM scratch AS runtime
