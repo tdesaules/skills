@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Crée une issue Sortie GitHub pour documenter la récupération du commit local dans chez-moi.",
-      "expected_output": "Vérifier la DoR et les doublons, créer le ticket avec sortie-ready, critères, scénario de vérification, livrables et DoD. Retourner son URL vérifiée sans annoncer de tests exécutés."
+      "expected_output": "Après recherche de doublons, créer le ticket avec sortie-ready et trois rubriques : Contexte, Résultat attendu, Vérification. Nommer la procédure à documenter et comment la vérifier dans un checkout de test. Retourner l’URL vérifiée."
     },
     {
       "id": 2,
@@ -14,7 +14,7 @@
     {
       "id": 3,
       "prompt": "Crée une issue Sortie GitHub pour changer le comportement par défaut. Deux comportements sont possibles et le choix attendu est inconnu.",
-      "expected_output": "Demander quel comportement est attendu ; ne pas publier de ticket prêt tant que la DoR est incomplète."
+      "expected_output": "Demander lequel des deux comportements est attendu avant de créer le ticket."
     }
   ],
   "trigger_queries": [
