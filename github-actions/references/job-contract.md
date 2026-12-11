@@ -1,7 +1,7 @@
 # CI, release and maintenance workflow contract
 
-Apply this contract to the user's repositories covered by SKILL.md. Use three
-entry workflows under `.github/workflows/`:
+Default to exactly three files under `.github/workflows/`, declaring these jobs
+directly. The Actions workflow list must show only these three names:
 
 | File / workflow name | Jobs | Triggers |
 | --- | --- | --- |
@@ -38,13 +38,17 @@ Validate tags as SemVer without `v`; reject disallowed prereleases per release p
 An em dash means the job is absent from that workflow, not skipped. `needs` cannot
 cross workflow runs. Release owns its full qualification chain and artifacts; do
 not add a workflow_run handoff or consume development artifacts as release evidence.
-If shared qualification is explicitly requested, a workflow_call implementation
-may contain check/lint/build/test. Expose the plan flags, immutable source and
+An extra file requires case-by-case approval and verification that it adds no
+visible workflow in Actions. Keep the named phases in the owning workflow by
+default; do not infer UI visibility from `workflow_call`. For an approved
+delegation, expose the plan flags, immutable source and
 artifact names through workflow outputs; the release caller must validate both
 the call result and complete evidence. Do not reference callee jobs in caller needs,
 and do not infer success of selected phases from a successful wrapper alone.
 Pass only required permissions/secrets; keep publication and maintenance outside
-the shared qualification workflow.
+the shared qualification workflow. Only the release job in `release.yml`
+receives publication permissions and credentials. Use `ubuntu-26.04` for
+hosted Linux AMD64 jobs and `ubuntu-26.04-arm` for native ARM64 jobs.
 
 For development: docs-only changes run appropriate docs checks, metadata-only
 changes test existing image digests, scan-policy-only changes scan existing digests
@@ -131,7 +135,8 @@ ownership, or inconsistent flags/matrices. Use the same selector for reuse check
   successful check and lint, or lint skipped only when has_lint is false.
 - **Work:** use the dedicated Buildah action and the qualified launcher profile to
   build each selected component natively on AMD64/ARM64. Enforce the container
-  allowlist on each delivered final runtime, not on build-only stages or donors.
+  allowlist on each delivered final runtime. In `tdesaules/github-actions`
+  it also covers build-only stages and external donors.
   Prefer scratch where the runtime closure fits;
   otherwise use a compatible allowlisted runtime and document its requirements.
   Use bounded matrices with fail-fast false.

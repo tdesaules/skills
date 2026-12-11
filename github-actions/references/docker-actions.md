@@ -14,8 +14,8 @@ arbitrary command or operation selector. CLI flags override explicitly forwarded
 INPUT_* values, then documented defaults.
 
 Use the companion container skill's allowlist for the final runtime of each produced
-action image. Build-only stages and external donors may use other repositories;
-do not reject an action for a Go builder or tool-donor base alone. Verify the
+action image. In `tdesaules/github-actions` also enforce the allowlist for
+builders and external donors, even when the final stage is scratch. Verify the
 delivered runtime's provenance. Build in multiple stages and prefer scratch when
 the executable and complete runtime closure fit it.
 For interpreters, libraries, build tools or a full distribution environment, choose
@@ -63,7 +63,7 @@ selects the runtime. A full commit SHA pins the action source more strongly than
 
 Keep the infrastructure Node actions and narrow Buildah launcher exceptions from
 SKILL.md. Use composites only for the agreed step composition and reusable workflows
-only for requested whole-job delegation. Preserve the Buildah vfs/chroot/network
+only under the approved workflow visibility exception. Preserve the Buildah vfs/chroot/network
 and scoped security profile; do not broaden privileges to conceal a build failure.
 Outside this user's contract, acknowledge explicitly chosen valid abstractions
 without presenting them as the catalog default.

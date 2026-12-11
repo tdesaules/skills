@@ -28,14 +28,29 @@ checks, not substitution with a bare base. If the companion is unavailable,
 preserve existing references and report the policy check as unresolved; workflow
 routing and syntax checks remain independently usable.
 
-## Repository contract
+## All repositories: visible workflow contract
 
-- Use three entry workflows: `main.yml` (name `main`) for branch pushes with
+- Default to exactly three files in `.github/workflows/`. Declare the named jobs
+  directly in each file so opening it explains the graph shown in GitHub Actions:
+  `main.yml` (name `main`) for branch pushes with
   `check`, `lint`, `build`, `test`; `release.yml` (name `release`) for tag pushes
   and manual preparation with `check`, `lint`, `build`, `test`, `release`;
   `maintenance.yml` (name `maintenance`) for schedules/manual maintenance with
   only `maintenance`. Detection and matrix outputs come from each chain's `check`;
   keep construction and qualification separate and release qualification self-contained.
+- The Actions workflow list must show only `main`, `release`, `maintenance`.
+  An additional workflow file requires explicit case-by-case approval and evidence
+  that the hosted list still shows only those three. `workflow_call` alone does not
+  prove invisibility. Check the Actions UI after rollout; distinguish historical
+  entries from active files and report visibility as unverified until observed.
+  Prefer sharing step actions over hiding a phase graph behind a `pipeline` job.
+- Use `ubuntu-26.04` (AMD64) and `ubuntu-26.04-arm` (ARM64) for GitHub-hosted
+  Linux jobs, including generated matrices and templates. These are host labels,
+  independent of the container distribution.
+- Only `release.yml` publishes release artifacts, pushes release refs or creates
+  GitHub Releases. Grant publication credentials and write/OIDC permissions only
+  to the release job that needs them, not to a shared caller or development jobs.
+  A scoped Renovate App token for dependency changes is not a publication token.
 - Require manual preparation and manual maintenance on `main` via their respective
   `workflow_dispatch` entrypoints. No `pull_request` trigger unless requested. Permit
   direct pushes to `main`; force-push protection belongs to repository settings.
@@ -45,6 +60,13 @@ routing and syntax checks remain independently usable.
 - Define and maintain all custom actions exclusively in `https://github.com/tdesaules/github-actions`,
   even if only one project uses them. Consumer workflows reference them with
   `uses: tdesaules/github-actions/<path>@<ref>`; never create or copy an action into a consumer repository.
+
+## Catalog only: one Docker action, one task
+
+- Keep each Docker action simple: give it one purpose, one input/output contract
+  and one independently testable result. Validating inputs and checking the output
+  are part of that task. Building an image, scanning it and publishing it are three
+  tasks; connect them with named `uses:` steps, not a mode flag or all-in-one action.
 - Publish dedicated images to `ghcr.io/tdesaules/github-actions/<image>`. The repository's
   `/actions` page is the execution UI, not the image registry.
 - Give each specialized operation its own directory, `action.yml`, `Containerfile`,
@@ -61,10 +83,10 @@ routing and syntax checks remain independently usable.
   allowlist, including for actions needing interpreters, libraries, build tools or
   a complete distribution environment. Do not force manual reconstruction of that
   environment inside scratch. Explain the choice from actual runtime needs; this
-  is the general selection rule, not a per-tool exception. Apply the allowlist to
-  the produced action image's final runtime, not to build-only stages or external
-  donor images. A Go builder or Buildah/tool donor followed by an allowed runtime
-  such as scratch does not violate that list. Verify copied runtime dependencies
+  is the general selection rule, not a per-tool exception. The collection's general
+  allowlist applies to the final runtime. **In `tdesaules/github-actions` only,
+  also check builders and external donors**, including external `COPY --from`
+  sources; report existing migration debt. Verify copied runtime dependencies
   and retain required configuration/licenses.
 - Released actions use `runs.using: docker` and verified `docker://...@sha256:...`
   references. Invoke operations with named, direct `uses:` steps; keep conditions,
@@ -77,6 +99,17 @@ routing and syntax checks remain independently usable.
   `v` prefix. Reserve catalog SemVer for Git, not image tags; do not publish catalog
   images under SemVer or `latest` aliases. Keep upstream tool versions intact and
   document technical signature tags separately. Reuse unchanged image digests.
+
+## According to the delivered artifact
+
+Apply native archive, index, GHCR digest and catalog-wide version rules to catalog
+images. For a binary, package, bootable image or source-only project, qualify the
+actual deliverable on its supported platforms and use its release format. Do not
+invent an OCI image or a second architecture to fill an empty phase. In every
+case promote the exact qualified artifact; see [publication](references/release-publishing.md).
+
+## Shared tooling and maintenance
+
 - Keep Buildah, Skopeo, Syft, Grype and Cosign containerized. Use **Grype, not Trivy**,
   with non-blocking security reporting; highlight high/critical findings without
   making them a CI/release gate. Schedule
@@ -99,7 +132,7 @@ routing and syntax checks remain independently usable.
   engine launchers, socket mounts, privileged mode, extra capabilities, or daemon changes.
 - Use composites to assemble `uses:` calls only when that reuse is needed; do not
   hide individual checks in a dispatcher. Reusable workflows delegate whole jobs
-  only when requested, including optional shared CI/release qualification; preserve
+  only under the approved three-visible-workflow exception above; preserve
   explicit outputs and release gates across that boundary. A job container requires
   a genuine whole-job environment.
 - Outside this catalog contract, an explicitly chosen Podman/Python composite can

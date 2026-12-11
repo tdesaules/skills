@@ -54,7 +54,7 @@ scripts; do not recursively scan ignored Yocto checkouts/build products.
 Emit build_matrix as a JSON object such as:
 
 ```json
-{"include":[{"component":"lint-example","directory":"lint/example","arch":"amd64","runner":"ubuntu-24.04"}]}
+{"include":[{"component":"lint-example","directory":"lint/example","arch":"amd64","runner":"ubuntu-26.04"},{"component":"lint-example","directory":"lint/example","arch":"arm64","runner":"ubuntu-26.04-arm"}]}
 ```
 
 Also emit `has_images=true` or `false` as an explicit string output. Guard the
