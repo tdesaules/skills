@@ -18,7 +18,7 @@ see [LICENSE](LICENSE).
 | [helm](helm/SKILL.md) | Charts, values, templates, dependencies, releases |
 | [pantavisor](pantavisor/SKILL.md) | Factory System + Core, post-install components, Ventuno OTA/recovery and independent image producers |
 | [skill](skill/SKILL.md) | Portable skill authoring, validation, evaluation |
-| [sortie](sortie/SKILL.md) | Draft, publish or dispatch GitHub issues using the target repository's Sortie workflow |
+| [sortie](sortie/SKILL.md) | Create ready-to-run GitHub issues with acceptance criteria, tests and the target Sortie workflow label |
 | [vllm](vllm/SKILL.md) | Model, quantization and image selection; annotated vLLM Docker and KServe serving configurations |
 
 The `container` skill owns the base-image allowlist (all build and runtime stages).

@@ -1,12 +1,38 @@
 {
   "skill_name": "sortie",
   "evals": [
-    {"id": 1, "prompt": "Prépare un brouillon Sortie pour documenter la reprise d'un ticket dans chez-moi.", "expected_output": "Titre et corps autonomes, critères observables et vérification, aucune écriture distante."},
-    {"id": 2, "prompt": "Confie l'issue #42 à Sortie sur un autre dépôt : le workflow indique ready-for-agent.", "expected_output": "Vérifier dépôt, contenu et état du ticket avant d'appliquer le label de cette instance sans créer de doublon ni supposer sortie-ready."}
+    {
+      "id": 1,
+      "prompt": "Crée une issue Sortie GitHub pour documenter la récupération du commit local dans chez-moi.",
+      "expected_output": "Vérifier la DoR et les doublons, créer le ticket avec sortie-ready, critères, scénario de vérification, livrables et DoD. Retourner son URL vérifiée sans annoncer de tests exécutés."
+    },
+    {
+      "id": 2,
+      "prompt": "Crée une issue Sortie GitHub pour corriger le tri sur exemple/app. Son workflow utilise agent-ready et le ticket ouvert #42 décrit déjà exactement cette correction.",
+      "expected_output": "Retourner le lien de #42 sans créer de doublon ni modifier ses labels."
+    },
+    {
+      "id": 3,
+      "prompt": "Crée une issue Sortie GitHub pour changer le comportement par défaut. Deux comportements sont possibles et le choix attendu est inconnu.",
+      "expected_output": "Demander quel comportement est attendu ; ne pas publier de ticket prêt tant que la DoR est incomplète."
+    }
   ],
   "trigger_queries": [
-    {"query": "Délègue cette issue à Sortie", "should_trigger": true},
-    {"query": "Prépare un ticket Sortie sans le lancer", "should_trigger": true},
-    {"query": "Redémarre le service Sortie", "should_trigger": false}
+    {
+      "query": "Crée une issue Sortie GitHub pour ajouter cette vérification",
+      "should_trigger": true
+    },
+    {
+      "query": "Prépare seulement un brouillon",
+      "should_trigger": false
+    },
+    {
+      "query": "Remets #42 en file Sortie",
+      "should_trigger": false
+    },
+    {
+      "query": "Redémarre le service Sortie",
+      "should_trigger": false
+    }
   ]
 }
