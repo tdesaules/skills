@@ -57,6 +57,11 @@ routing and syntax checks remain independently usable.
 - Development selects work from changes; release verifies the complete release
   set rather than only the push diff; schedules run maintenance only. Route manual
   maintenance separately so it cannot enter release preparation.
+- On a branch push, `check` plans from the full `before` → `after` diff, including
+  pushes integrating a PR. Invoke a Docker action only if files it handles or
+  depends on changed, or if selected work requires its result. Apply this to
+  each `uses:` step, not just its enclosing job. The planner itself must run to
+  determine the selection. See [change selection](references/dynamic-matrices.md).
 - Define and maintain all custom actions exclusively in `https://github.com/tdesaules/github-actions`,
   even if only one project uses them. Consumer workflows reference them with
   `uses: tdesaules/github-actions/<path>@<ref>`; never create or copy an action into a consumer repository.

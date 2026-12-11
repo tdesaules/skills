@@ -26,6 +26,14 @@ Use the same current selector implementation in matrix generation, publication
 planning and artifact-reuse validation. A planner carrying a stale embedded selector
 can disagree with the workflow even when both validate successfully in isolation.
 
+For a branch push, seed the plan with operations affected by changed inputs,
+then include their required prerequisites transitively. Record the changed path
+or the selected operation that needs each prerequisite. `needs` orders jobs;
+it does not itself justify selecting them. Gate each Docker `uses:` with the
+plan, either through an already selective matrix/job or an explicit step `if:`
+when a job contains multiple independent actions. For example, a ShellCheck
+step must not run just because a Markdown check selected the same lint job.
+
 Selection policy:
 
 | Change/event | Selection |
@@ -41,7 +49,10 @@ Selection policy:
 | Release tag | Validate all release references, regardless of tag push diff |
 | Schedule | Maintenance set, no push-diff selection |
 
-For branch pushes compare event `before` and `after`; handle the zero SHA on new
+For branch pushes compare event `before` and `after`, including multi-commit
+pushes and merge, squash or rebase integration of a PR. A related change in an
+earlier pushed commit still counts if present in the net diff; do not inspect
+only the head commit or the last commit's file list. Handle the zero SHA on new
 branches explicitly. For new branches, fetch the default branch and use a defined
 merge-base policy. Fetch required objects/history instead of silently falling back
 to `HEAD~1`. For release preparation use the previous release range. Parse Git's
