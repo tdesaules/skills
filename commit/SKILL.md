@@ -20,6 +20,12 @@ review-only, proposal-only, or no-commit requests and repository restrictions.
 Stop on empty groups, secrets, unresolved hook/check failures, genuinely ambiguous
 ownership/splits, or a rewrite of published history. Pushing remains a separate task.
 
+For a Sortie ticket, publish only if the repository explicitly opts in and its
+workflow delegates publication. Use its configured publisher in the managed
+checkout, for the current issue's exact `sortie/<issue>` branch only. Reuse
+the same draft PR and publish fast-forward commits. A branch prefix by itself
+is not authorization. Never force-push, push tags or push the target branch.
+
 ## Required companion
 
 Load and read `conventionalcommits` before drafting or creating commits; it is the
