@@ -1,0 +1,12 @@
+{
+  "skill_name": "sortie",
+  "evals": [
+    {"id": 1, "prompt": "Prépare un brouillon Sortie pour documenter la reprise d'un ticket dans chez-moi.", "expected_output": "Titre et corps autonomes, critères observables et vérification, aucune écriture distante."},
+    {"id": 2, "prompt": "Confie l'issue #42 à Sortie sur un autre dépôt : le workflow indique ready-for-agent.", "expected_output": "Vérifier dépôt, contenu et état du ticket avant d'appliquer le label de cette instance sans créer de doublon ni supposer sortie-ready."}
+  ],
+  "trigger_queries": [
+    {"query": "Délègue cette issue à Sortie", "should_trigger": true},
+    {"query": "Prépare un ticket Sortie sans le lancer", "should_trigger": true},
+    {"query": "Redémarre le service Sortie", "should_trigger": false}
+  ]
+}
