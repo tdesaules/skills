@@ -1,0 +1,10 @@
+# Cycle de développement : exemple GitHub
+
+
+Ce cycle décrit la cible **si l’instance autorise les PR**. Il sert à orienter le demandeur, pas à ajouter une quatrième rubrique à l’issue. Vérifier le workflow en vigueur : une instance « commit local » ne publie rien. Créer le ticket n’autorise pas l’agent de saisie à pousser, ouvrir une PR ou fusionner.
+
+1. **Démarrage.** L’issue reçoit le label d’entrée. Sortie la prend en charge et la passe en cours. Le worker travaille sur la branche autorisée (`sortie/<numéro>` dans cet exemple) ; dès le premier commit publié, l’identité de publication ouvre une seule PR **draft** vers la branche cible du dépôt (`main` dans cet exemple), liée à l’issue (`Closes #<numéro>`). Un lien sur l’issue permet de suivre le diff.
+2. **Pendant le travail.** Les commits suivants alimentent la même PR. Pour préciser le besoin, commenter **l’issue** : avec le flux de commentaires actif, les messages d’auteurs autorisés sont remis au début du prochain tour, sans interrompre celui en cours.
+3. **Remise.** Après les vérifications, le worker résume dans la PR les changements, les tests réellement exécutés et les limites. La PR passe à **Ready for review** et l’issue en revue. Les labels de l’issue pilotent Sortie ; un label sur la PR ne remplace pas son état GitHub.
+4. **Corrections.** Sur une PR suivie (`.sortie/scm.json`) avec `reactions.review_comments` activée, soumettre les remarques de ligne via **Request changes**. Sortie transmet les remarques de cette revue pour un tour de correction ; le worker teste et pousse sur la même branche. Un commentaire libre dans la conversation de la PR, une revue en attente ou soumise comme **Comment** ne déclenche pas ce tour. Ne pas promettre que l’agent a lu ces messages.
+5. **Décision finale.** Le relecteur décide de fusionner ou de demander d’autres corrections. Une fusion vers la branche par défaut clôt l’issue liée par `Closes`. Pour demander formellement des changements sur GitHub, le relecteur doit être distinct de l’auteur de la PR.

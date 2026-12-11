@@ -1,48 +1,26 @@
 ---
 name: sortie
-description: À utiliser pour « crée une issue Sortie GitHub pour… » et les demandes équivalentes de création d’un nouveau ticket prêt pour Sortie. Ne couvre pas les brouillons, la remise en file de tickets existants ni la réalisation du travail.
+description: À utiliser pour configurer ou exploiter Sortie, créer un ticket pour son worker, suivre ou réorienter une session, ou prendre en charge la revue de sa PR jusqu’à la fusion et la clôture déléguées. Pour une PR ordinaire sans lien avec Sortie, utiliser le processus habituel du dépôt.
 ---
 
-# Créer une issue Sortie GitHub
+# Travailler avec Sortie
 
-La demande autorise la création d’une issue avec le label qui déclenche le worker. Le ticket doit être exécutable sans accès à la conversation.
+Identifier le dépôt, le tracker, le workflow actif et le rôle demandé. Les états, branches, droits de publication et réactions viennent de cette instance : la skill ne les active pas. Lire les instructions du dépôt et le template source sans afficher le workflow rendu s’il contient des secrets. Les exemples ci-dessous utilisent GitHub ; ne pas supposer que tous les dépôts utilisent les mêmes labels, le même agent ou une PR.
 
-## Identifier la cible
+## 1. Créer une issue
 
-- Identifier le dépôt, ses instructions et l’instance qui le surveille. Lire sa documentation ou son template source, jamais le workflow privé rendu avec ses secrets.
-- Vérifier le label d’entrée et les éventuels filtres de sélection. Dans `tdesaules/chez-moi`, voir `.chezmoidata/sortie.yaml` et `dot_config/sortie/private_WORKFLOW.md.tmpl`. Ne pas transposer les labels à un autre dépôt.
-- Chercher un doublon avec `gh issue list -R OWNER/REPO --state open --search "…"`. Si le travail est déjà suivi, rendre le lien sans modifier ni relancer le ticket.
-- Si plusieurs résultats incompatibles sont possibles, demander lequel est attendu. Sinon, rédiger directement.
+Pour « crée une issue Sortie GitHub pour… », suivre le [guide de saisie](references/issue.md). Publier un ticket autonome au format **Contexte / Résultat attendu / Vérification**, avec le label d’entrée vérifié. Rendre son URL et ses labels. Une demande de brouillon reste sans écriture distante.
 
-## Rédiger le corps
+## 2. Piloter le workflow et le développement
 
-Titre : **verbe + résultat concret**, dans la langue du demandeur. Utiliser les trois rubriques ci-dessous pour chaque issue (traduire les titres si nécessaire). Remplacer les indications par les faits propres à la tâche.
+Pour comprendre, configurer ou diagnostiquer une instance, distinguer la règle déclarée de l’état observé. Vérifier le service ou processus, la santé du dashboard, le dépôt interrogé et les labels éligibles. Valider un changement avec `sortie validate WORKFLOW.md` ; `sortie --dry-run WORKFLOW.md` permet ensuite de vérifier la sélection sans distribuer de ticket. Pour une remise en file demandée, vérifier d’abord que le ticket n’est pas déjà actif et que son workspace peut être repris. Ne pas redémarrer un worker actif pour une simple consultation.
 
-```markdown
-## Contexte
-Où se situe le besoin et que se passe-t-il aujourd’hui ? Pour un bug, donner la reproduction connue.
+Pour une issue distribuée, suivre le [cycle de développement](references/workflow.md). En mode local, remettre les changements dans le checkout pour revue. En mode PR, identifier la branche et la PR de l’issue, publier les avancées suivant les règles du dépôt et remettre la même PR en revue. Pour un point d’avancement, rapporter les états effectifs de l’issue, de la session et de la PR ; distinguer un commentaire publié d’une correction réellement prise en charge.
 
-## Résultat attendu
-Décrire le changement observable. Mentionner uniquement les contraintes qui changent la solution.
+## 3. Agir comme relecteur délégué
 
-## Vérification
-Indiquer une commande ou une action manuelle, puis le résultat qui permettra de constater le succès.
-```
-
-Ajouter un chemin vérifié, un exemple ou un lien si cela évite une ambiguïté. Ne pas inventer de commande, imposer un plan technique inutile ni annoncer un test comme déjà réussi. Les consignes permanentes (commit, revue, push) restent dans le workflow du dépôt.
-
-## Connaître le cycle de développement
-
-Ce cycle décrit la cible **si l’instance autorise les PR**. Il sert à orienter le demandeur, pas à ajouter une quatrième rubrique à l’issue. Vérifier le workflow en vigueur : une instance « commit local » ne publie rien. Créer le ticket n’autorise pas l’agent de saisie à pousser, ouvrir une PR ou fusionner.
-
-1. **Démarrage.** L’issue reçoit le label d’entrée. Sortie la prend en charge et la passe en cours. Le worker travaille sur `sortie/<numéro>` ; dès le premier commit publié, l’identité de publication ouvre une seule PR **draft** vers `main`, liée à l’issue (`Closes #<numéro>`). Un lien sur l’issue permet de suivre le diff.
-2. **Pendant le travail.** Les commits suivants alimentent la même PR. Pour préciser le besoin, commenter **l’issue** : avec le flux de commentaires actif, les messages d’auteurs autorisés sont remis au début du prochain tour, sans interrompre celui en cours.
-3. **Remise.** Après les vérifications, le worker résume dans la PR les changements, les tests réellement exécutés et les limites. La PR passe à **Ready for review** et l’issue en revue. Les labels de l’issue pilotent Sortie ; un label sur la PR ne remplace pas son état GitHub.
-4. **Corrections.** Sur une PR suivie (`.sortie/scm.json`) avec `reactions.review_comments` activée, soumettre les remarques de ligne via **Request changes**. Sortie transmet les remarques de cette revue pour un tour de correction ; le worker teste et pousse sur la même branche. Un commentaire libre dans la conversation de la PR, une revue en attente ou soumise comme **Comment** ne déclenche pas ce tour. Ne pas promettre que l’agent a lu ces messages.
-5. **Décision finale.** Le relecteur décide de fusionner ou de demander d’autres corrections. Une fusion vers la branche par défaut clôt l’issue liée par `Closes`. Pour demander formellement des changements sur GitHub, le relecteur doit être distinct de l’auteur de la PR.
-
-## Publier et vérifier
-
-Vérifier les labels existants (`gh label list -R OWNER/REPO`). Appliquer le label d’entrée dès la création, par exemple `sortie-ready` sur `tdesaules/chez-moi`. Ajouter un label thématique uniquement s’il existe et s’applique. Ne pas créer de labels ni attribuer `sortie-in-progress`, `sortie-review` ou `sortie-done` à la création.
-
-Utiliser `gh issue create -R "$repo" --title "$titre" --body-file "$fichier" --label "$entree"` avec le Markdown en fichier ou sur stdin. Ne pas interpoler le contenu dans une commande shell. Relire l’issue via `gh issue view URL --json url,title,labels,state`, puis rendre le lien et les labels observés. « Mise en file » ne signifie pas que le worker a commencé ou terminé.
+1. **Cadrer le mandat.** Une demande de revue seule autorise la revue, pas la fusion ou la clôture. Si l’utilisateur délègue aussi l’orientation et la livraison, mener la boucle jusqu’à la décision sans lui redemander les opérations déjà confiées. Identifier précisément l’issue, la PR liée, le dépôt, la branche cible et le SHA de tête. En mode local sans PR, examiner le diff du checkout et signaler que la fusion GitHub n’est pas disponible.
+2. **Relire le code.** Comparer le diff complet au résultat attendu dans l’issue. Examiner les régressions possibles, les tests du comportement demandé et les contrôles CI pour ce SHA. Exécuter les vérifications pertinentes si possible ; distinguer leurs résultats des simples affirmations du worker. Pour chaque anomalie, citer fichier ou ligne, conséquence observable, correction attendue et façon de la vérifier.
+3. **Réorienter au bon endroit.** Une précision de besoin va dans l’issue : indiquer ce qui change et le nouvel attendu, sans effacer l’historique. Une correction de code va dans une revue **Request changes** avec les remarques de ligne. Vérifier que la PR est suivie et que `review_comments` est activée avant d’annoncer une reprise. Un commentaire libre ne déclenche pas cette réaction. Si l’identité du relecteur est aussi l’auteur de la PR, signaler la restriction GitHub au lieu de simuler une approbation ou un refus. Si la correction est bloquée, laisser l’issue ouverte.
+4. **Reprendre après correction.** Sur le nouveau SHA, revérifier chaque remarque, le diff depuis la revue précédente et les contrôles requis. Tant que la PR est draft, qu’un point bloquant subsiste ou qu’un contrôle requis manque, échoue ou reste en cours, ne pas fusionner. Donner le lien, le SHA et le prochain événement attendu.
+5. **Fusionner et clôturer si délégué.** Sur le SHA relu, respecter les protections et la méthode de fusion du dépôt. Avec GitHub CLI, utiliser `gh pr merge` avec `--match-head-commit "$sha"` ; si la tête a changé, reprendre la revue. Ne pas contourner les protections. Relire l’état distant : une PR en file de fusion n’est pas encore fusionnée. Une fois la fusion confirmée, vérifier si l’issue liée a été fermée automatiquement. Sinon, si son objectif est couvert et la clôture déléguée, la fermer avec un lien vers la PR. Rapporter liens, contrôles, décision et états finaux effectivement observés.

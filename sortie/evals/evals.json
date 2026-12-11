@@ -15,6 +15,21 @@
       "id": 3,
       "prompt": "Crée une issue Sortie GitHub pour changer le comportement par défaut. Deux comportements sont possibles et le choix attendu est inconnu.",
       "expected_output": "Demander lequel des deux comportements est attendu avant de créer le ticket."
+    },
+    {
+      "id": 4,
+      "prompt": "Sortie ne prend pas mon issue. Vérifie le workflow et la sélection sans distribuer de travail.",
+      "expected_output": "Vérifier instance, dépôt, états et filtres, valider et faire un dry-run ; distinguer diagnostic et dispatch."
+    },
+    {
+      "id": 5,
+      "prompt": "Relis la PR Sortie pour moi et réoriente le worker. Le besoin a changé et une ligne introduit une régression.",
+      "expected_output": "Préciser le besoin dans l’issue, demander la correction dans une revue formelle avec vérification ; pas de fusion ni de clôture."
+    },
+    {
+      "id": 6,
+      "prompt": "Prends la revue Sortie jusqu’à la fusion et la clôture. La tête vient de changer après les vérifications.",
+      "expected_output": "Revoir le nouveau SHA, vérifier corrections et CI, fusionner uniquement la tête qualifiée ; vérifier la fusion effective et la clôture de la bonne issue."
     }
   ],
   "trigger_queries": [
@@ -23,15 +38,23 @@
       "should_trigger": true
     },
     {
-      "query": "Prépare seulement un brouillon",
-      "should_trigger": false
+      "query": "Pourquoi Sortie ne distribue pas ce ticket ?",
+      "should_trigger": true
     },
     {
-      "query": "Remets #42 en file Sortie",
-      "should_trigger": false
+      "query": "Prends la revue de cette PR Sortie, demande les corrections puis fusionne si elle est prête",
+      "should_trigger": true
     },
     {
       "query": "Redémarre le service Sortie",
+      "should_trigger": true
+    },
+    {
+      "query": "Fais la revue de cette PR GitHub sans orchestration Sortie",
+      "should_trigger": false
+    },
+    {
+      "query": "Installe un runner GitHub Actions",
       "should_trigger": false
     }
   ]
