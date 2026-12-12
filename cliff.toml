@@ -1,0 +1,19 @@
+[changelog]
+header = ""
+body = """
+{% for group, entries in commits | group_by(attribute="group") %}
+### {{ group }}
+
+{% for entry in entries %}- {{ entry.message }}
+{% endfor %}{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+commit_parsers = [
+  { message = "^feat:", group = "Added" },
+  { message = "^fix:", group = "Fixed" },
+  { message = "^remove:", group = "Removed" },
+  { message = "^change:", group = "Changed" },
+]

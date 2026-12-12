@@ -75,6 +75,12 @@ installations with the new whole folders. Remove stale duplicate registrations.
 Client configuration syntax is version-specific; no OpenCode configuration is
 required by this collection. Skill names are unchanged.
 
+## Releases
+
+The [release workflow](docs/ci.md) versions skills independently and tags the
+collection once. GitHub Releases list the immutable GHCR references for
+individual skill archives. See the [catalog changelog](CHANGELOG.md).
+
 ## Validate
 
 The [CI workflow](docs/ci.md) uses dedicated Docker actions for repository checks,

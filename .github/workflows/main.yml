@@ -4,26 +4,31 @@ on:
   push:
     branches: ['**']
     tags: ['**']
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: skills-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 
 # Native Docker source actions bootstrap the CI until qualified images are
 # published and action.yml references are pinned to their real registry digests.
 # No business-operation run steps or generic runtime dispatcher.
 jobs:
   check:
+    # The release App pushes this generated commit with its annotated tag.
+    if: >-
+      ${{ !github.event.deleted && !(github.ref == 'refs/heads/main' &&
+          endsWith(github.actor, '[bot]') &&
+          github.event.head_commit.author.email == 'skills-release[bot]@users.noreply.github.com' &&
+          startsWith(github.event.head_commit.message, 'chore(release): prepare ')) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -38,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -51,42 +56,175 @@ jobs:
         uses: ./.github/actions/lint-workflow
 
   build:
-    # This repository distributes skill source, not application build artifacts.
-    if: ${{ false }}
     needs: [check, lint]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    outputs:
+      matrix: ${{ steps.packages.outputs.matrix }}
+      changed: ${{ steps.packages.outputs.changed }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assemble deterministic skill archives
+        id: packages
+        uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
+        with:
+          entrypoint: /bin/sh
+          args: .github/scripts/packages.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: skills-${{ github.sha }}
+          path: packages/
+          overwrite: true
+          if-no-files-found: error
 
   test:
     needs: [check, lint, build]
-    if: >-
-      ${{ !cancelled() && needs.check.result == 'success' &&
-          needs.lint.result == 'success' && needs.build.result == 'skipped' }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner: [ubuntu-26.04, ubuntu-26.04-arm]
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: skills-${{ github.sha }}
+          path: packages
+      - name: Verify archive contents, modes and hashes against Git
+        id: packages
+        uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
+        with:
+          entrypoint: /bin/sh
+          args: .github/scripts/packages.sh
       - name: Run validator unit suites
         uses: ./.github/actions/test-python
+      - name: Exercise release preparation in an isolated Git repository
+        if: matrix.runner == 'ubuntu-26.04'
+        uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
+        with:
+          entrypoint: /bin/sh
+          args: .github/scripts/test-release.sh
+      - name: Generate source SBOM
+        if: matrix.runner == 'ubuntu-26.04'
+        id: sbom
+        continue-on-error: true
+        uses: tdesaules/github-actions/security/new-sbom@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          source: dir:.
+      - name: Report vulnerabilities
+        if: steps.sbom.outcome == 'success'
+        continue-on-error: true
+        uses: tdesaules/github-actions/security/test-vulnerabilities@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          sbom: sbom.spdx.json
+          fail-on: none
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && matrix.runner == 'ubuntu-26.04'
+        continue-on-error: true
+        with:
+          name: security-${{ github.sha }}
+          overwrite: true
+          path: |
+            sbom.spdx.json
+            grype.json
+
+  publish:
+    if: github.ref_type == 'tag' && needs.build.outputs.changed == 'true'
+    needs: [check, lint, build, test]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
+    concurrency:
+      group: skills-oci-${{ matrix.name }}-${{ matrix.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: skills-${{ github.sha }}
+          path: packages
+      - name: Reject conflicting versions and identify retries
+        id: registry
+        uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
+        with:
+          entrypoint: /bin/sh
+          args: .github/scripts/registry.sh
+        env:
+          PACKAGE: ${{ toJSON(matrix) }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Verify previously published bytes
+        if: steps.registry.outputs.existing != ''
+        uses: tdesaules/github-actions/oci/get-artifact@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          reference: ${{ steps.registry.outputs.existing }}
+          files: ${{ toJSON(matrix.files) }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ github.token }}
+      - name: Publish and round-trip the qualified archive with ORAS
+        if: steps.registry.outputs.existing == ''
+        id: push
+        uses: tdesaules/github-actions/oci/publish-artifact@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          directory: packages
+          files: ${{ toJSON(matrix.files) }}
+          reference: ghcr.io/${{ github.repository }}/${{ matrix.name }}:${{ matrix.version }}
+          artifact-type: application/vnd.tdesaules.agent-skill.v1
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ github.token }}
+      - name: Sign immutable artifact
+        continue-on-error: true
+        uses: tdesaules/github-actions/oci/new-image-signature@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          image: ${{ steps.registry.outputs.existing || steps.push.outputs.reference }}
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ github.token }}
+      - name: Verify signature
+        continue-on-error: true
+        uses: tdesaules/github-actions/oci/test-image-signature@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          image: ${{ steps.registry.outputs.existing || steps.push.outputs.reference }}
+          identity: https://github.com/${{ github.repository }}/.github/workflows/main.yml@${{ github.ref }}
+          issuer: https://token.actions.githubusercontent.com
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ github.token }}
 
   release:
-    # No automated versioning or publication of this skill collection is configured.
-    if: ${{ false }}
-    needs: [check, lint, build, test]
-    runs-on: ubuntu-24.04
+    needs: [check, lint, build, test, publish]
+    if: >-
+      ${{ !cancelled() && github.ref_type == 'tag' &&
+          needs.check.result == 'success' && needs.lint.result == 'success' &&
+          needs.build.result == 'success' && needs.test.result == 'success' &&
+          ((needs.build.outputs.changed == 'true' && needs.publish.result == 'success') ||
+           (needs.build.outputs.changed == 'false' && needs.publish.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      packages: read
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-
-  maintenance:
-    # External-link checks and Renovate are not enabled implicitly.
-    if: ${{ false }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish the catalog release with immutable skill references
+        id: github_release
+        uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
+        with:
+          entrypoint: /bin/sh
+          args: .github/scripts/github_release.sh
+        env:
+          PACKAGES: ${{ needs.build.outputs.matrix }}
+          GH_TOKEN: ${{ github.token }}

@@ -1,6 +1,8 @@
 ---
 name: sortie
 description: À utiliser pour configurer ou exploiter Sortie, créer un ticket pour son worker, suivre ou réorienter une session, ou prendre en charge la revue de sa PR jusqu’à la fusion et la clôture déléguées. Pour une PR ordinaire sans lien avec Sortie, utiliser le processus habituel du dépôt.
+metadata:
+  version: "0.1.0"
 ---
 
 # Travailler avec Sortie

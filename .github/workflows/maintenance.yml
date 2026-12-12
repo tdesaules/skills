@@ -1,0 +1,69 @@
+name: maintenance
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: skills-maintenance
+  cancel-in-progress: false
+jobs:
+  maintenance:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Require main
+        id: policy
+        uses: tdesaules/github-actions/check/test-maintenance-event@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Generate source SBOM
+        id: sbom
+        continue-on-error: true
+        uses: tdesaules/github-actions/security/new-sbom@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          source: dir:.
+      - name: Report vulnerabilities
+        if: steps.sbom.outcome == 'success'
+        continue-on-error: true
+        uses: tdesaules/github-actions/security/test-vulnerabilities@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          sbom: sbom.spdx.json
+          fail-on: none
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        continue-on-error: true
+        with:
+          name: security-${{ github.sha }}
+          overwrite: true
+          path: |
+            sbom.spdx.json
+            grype.json
+      - name: Mint repository-scoped App token
+        if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+        id: bot
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Renovate
+        if: ${{ !cancelled() && steps.bot.outcome == 'success' }}
+        uses: tdesaules/github-actions/maintenance/update-dependencies@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          repository: ${{ github.repository }}
+          token: ${{ steps.bot.outputs.token }}
+      - name: Select documentation
+        if: ${{ !cancelled() && steps.policy.outcome == 'success' }}
+        id: docs
+        uses: tdesaules/github-actions/workflow/get-changed-files@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          full: 'true'
+      - name: Check external links
+        if: ${{ !cancelled() && steps.docs.outputs.lychee-changed == 'true' }}
+        uses: tdesaules/github-actions/lint/lychee@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
+        with:
+          files: ${{ steps.docs.outputs.lychee-files }}

@@ -11,7 +11,7 @@ contains only its executable and package-managed runtime closure, not the compil
 | check | Skill metadata, evaluation JSON, local Markdown paths | ghcr.io/tdesaules/github-actions/skills-check |
 | lint-python | Ruff syntax/import/name/whitespace checks | ghcr.io/tdesaules/github-actions/skills-lint-python |
 | lint-markdown | Markdown layout checks | ghcr.io/tdesaules/github-actions/skills-lint-markdown |
-| lint-workflow | actionlint for main.yml | ghcr.io/tdesaules/github-actions/skills-lint-workflow |
+| lint-workflow | actionlint for all three workflows | ghcr.io/tdesaules/github-actions/skills-lint-workflow |
 | test-python | Both validator unit suites | ghcr.io/tdesaules/github-actions/skills-test-python |
 
 No action accepts an arbitrary command or operation selector. Each runs from the

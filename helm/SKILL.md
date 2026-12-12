@@ -7,6 +7,8 @@ description: >-
   Does not apply to unrelated templates, raw Kubernetes manifests, or Kustomize alone.
 license: GPL-3.0-or-later
 compatibility: Requires Helm; cluster operations additionally require Kubernetes access and the intended context/namespace.
+metadata:
+  version: "0.1.0"
 ---
 
 # Helm charts and releases

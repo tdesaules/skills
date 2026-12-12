@@ -1,0 +1,35 @@
+name: release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: skills-prepare
+  cancel-in-progress: false
+jobs:
+  prepare-release:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Mint repository-scoped App token
+        if: github.ref == 'refs/heads/main'
+        id: bot
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+      - name: Prepare versions, changelogs, commit and annotated tag
+        id: prepare
+        uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
+        with:
+          entrypoint: /bin/sh
+          args: .github/scripts/prepare.sh
+        env:
+          APP_TOKEN: ${{ steps.bot.outputs.token }}

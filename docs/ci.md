@@ -1,35 +1,77 @@
 # Repository CI
 
-`.github/workflows/main.yml` runs on branch/tag pushes and manual dispatch, without
-a pull_request trigger. All jobs have read-only repository permissions. Checkout
-is pinned by commit and does not persist credentials. Business operations use
-dedicated native Docker actions, not host commands or composite dispatchers.
+This collection pilots a tag-first release pipeline. Its event routing overrides
+that of the Docker action catalog described in the `github-actions` skill.
 
-## Repository-specific job scope
+| Workflow | Event | Work |
+| --- | --- | --- |
+| `main` | Branch push, including a merge on `main` | Check, lint, build and test the collection; no publication |
+| `release` | Manual dispatch on `main`, no inputs | Prepare one version commit and one annotated tag, or report no changes |
+| `main` | Tag push | Qualify the tagged checkout, publish changed skill archives, then publish the GitHub Release |
+| `maintenance` | Monday 03:00 UTC or manual on `main` | Source SBOM/Grype scan, Renovate and external link checks |
 
-This source collection has no application artifact or release automation. Its
-explicit adaptation of the six-job convention is:
+There is no pull request trigger. The release App's generated branch commit
+is excluded from qualification by actor type, author and subject; a skipped
+branch run may still be visible. The tag is qualified independently. Full
+checks run on hosted AMD64 and ARM64, with a single architecture-neutral build.
 
-| Job | Current responsibility |
-| --- | --- |
-| check | Full skill/frontmatter validation, evaluation schema checks, local documentation paths |
-| lint | Python correctness/whitespace, Markdown layout, workflow syntax |
-| build | Declared and skipped: no distributed application artifact |
-| test | Both Python validator suites; allows build to be intentionally skipped |
-| release | Declared and skipped: no automated skill release/publication |
-| maintenance | Declared and skipped: no implicit Renovate or external-link schedule |
+## Release procedure
 
-check, lint and test run on ubuntu-24.04 and ubuntu-24.04-arm. A failed check/lint
-blocks tests; an intentionally skipped build does not. Full checks avoid coupling
-test coverage to a changed-file classifier. Manual dispatch verifies the selected
-ref; it does not prepare a release. No catalog release inputs/outputs or empty
-artifacts are fabricated just to imitate an image-producing repository.
+1. Install the shared GitHub App on this repository. Configure `BOT_APP_ID`
+   (variable) and `BOT_APP_PRIVATE_KEY` (secret). Allow the App to write contents,
+   including `main` and version tags. Allow the tag workflow to write GitHub
+   Packages and Releases. For Renovate, enable its repository and PR permissions
+   and disable any duplicate hosted Renovate installation.
+2. Push the workflows and changes to `main` and check the branch run. Run
+   **Actions → release → Run workflow** on `main`. The first dispatch creates
+   `1.0.0` for the catalog and every current skill. This is a real release.
+3. Inspect the new `main` run on the tag. Confirm the GitHub Release contains
+   a digest for every skill. GHCR visibility is independent of repository
+   visibility; configure package access for the intended consumers.
+4. If publication fails, rerun the tag workflow before preparing another version.
+   Matching existing archives are downloaded and verified; conflicting bytes
+   fail publication. Never move a tag to repair a failed release.
 
-Tool-image construction currently occurs through native source actions; those
-builds are CI infrastructure bootstrap, not outputs of the reserved build job.
-See [action qualification/publication](../.github/actions/README.md) for the exact
-remaining transition to published digest-pinned images. This CI is not remotely
-qualified until the user pushes it and both native runner variants execute.
+For each new skill initialize `metadata.version` to `"0.1.0"`, copy
+[the template](../skill/references/collection-cliff.toml) to its `cliff.toml`
+and add `CHANGELOG.md` with `# Changelog` and `## Unreleased`. Do not bump
+versions manually. git-cliff groups commits by affected directory since the
+previous global tag. A multi-skill commit affects each directory it touches.
+
+| Highest change | Skill | Catalog |
+| --- | --- | --- |
+| `fix` or `perf` | Patch | Patch |
+| `feat` | Minor | Minor |
+| Breaking change of any type | Major | Major |
+| New skill | 1.0.0 | Minor |
+| Removed skill | Removed | Major |
+| Other changes alone | No bump | No bump |
+
+The highest level wins once per skill and once across the catalog. Changes
+without a bump ship with the next version of that skill. The root `cliff.toml`
+renders the aggregate notes. Preparation records versions and notes in one commit
+and atomically pushes it and its tag. Build and publication read that snapshot.
+
+Each package contains the tracked files in one skill folder, with deterministic
+order, times, ownership and executable modes. Test compares every archive member
+with Git and verifies the build receipt on both platforms. ORAS publishes the
+same bytes under `ghcr.io/tdesaules/skills/<name>:<skill-version>`. No catalog
+OCI artifact or per-skill Git tag is created. For example, after publication:
+
+```bash
+oras pull ghcr.io/tdesaules/skills/helm:1.0.0
+tar -xzf helm-1.0.0.tar.gz
+```
+
+Prefer the immutable digest from the GitHub Release for reproducible installs.
+
+## Bootstrap
+
+The five existing [source actions](../.github/actions/README.md) remain in use.
+The shared catalog supplies ORAS, Cosign, Syft, Grype, Renovate and link actions.
+Repository-specific versioning, archive checks and release API calls temporarily
+use named Alpine Docker steps with repository scripts. Replace these bridges
+when dedicated catalog actions are published and qualified on hosted runners.
 
 ## Checks and limits
 
@@ -44,8 +86,7 @@ qualified until the user pushes it and both native runner variants execute.
 - Ruff's root config checks syntax, imports/names and whitespace without an unrelated
   formatting rewrite. Markdownlint's root config checks a small explicit layout set;
   tutorial examples are not linted as actual application YAML or Containerfiles.
-- Actionlint ignores only its constant-false condition warning, because the three
-  reserved jobs are deliberately disabled; workflow syntax/expression errors still fail.
+- Actionlint checks all three workflows. Its config lists the newer Ubuntu 26.04 labels.
 - Python tests exercise valid/invalid inputs, escaping paths and broken links.
   Agent activation/quality evaluations remain manual with isolated contexts.
 - No security audit or signature requirement blocks this CI. Any future security
@@ -56,6 +97,8 @@ qualified until the user pushes it and both native runner variants execute.
 ```bash
 uv run .github/scripts/check_repository.py .
 uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 python tests/run.py
+# With git-cliff 2.14.2 and Git on PATH (isolated temporary repositories):
+uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration
 python3 .github/scripts/qualify_ci_actions.py --output /absolute/external/skills-ci
 ```
 

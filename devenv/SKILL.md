@@ -9,6 +9,8 @@ description: >-
   standalone containers, production VM fleets, or QEMU emulator development.
 license: GPL-3.0-or-later
 compatibility: Integration requires Git and qemu-dev-env sources. Rendering requires KCL and Butane; VM operation requires go-task, QEMU, host virtualization/networking, SSH, jq, curl, GPG verification and xz tools on Linux or macOS.
+metadata:
+  version: "0.1.0"
 ---
 
 # Repository QEMU development environment

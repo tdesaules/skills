@@ -7,6 +7,8 @@ description: >-
   embeddings and reranking on GPU or CPU; not model training, benchmarking,
   generic container builds or general Kubernetes administration.
 license: GPL-3.0-or-later
+metadata:
+  version: "0.1.0"
 ---
 
 # Configure vLLM serving

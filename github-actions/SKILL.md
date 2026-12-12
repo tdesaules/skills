@@ -8,6 +8,8 @@ description: >-
   operations, or GitLab CI.
 license: GPL-3.0-or-later
 compatibility: Local validation requires actionlint; hosted execution and publication require GitHub access and appropriate runners/credentials.
+metadata:
+  version: "0.1.0"
 ---
 
 # GitHub Actions

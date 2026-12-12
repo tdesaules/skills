@@ -8,6 +8,8 @@ description: >-
   workloads. Not for an ordinary Docker image build, pod deployment or generic
   Linux disk installation without Pantavisor.
 license: GPL-3.0-or-later
+metadata:
+  version: "0.1.0"
 ---
 
 # Operate Pantavisor through the right layer

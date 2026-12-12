@@ -5,6 +5,10 @@
 - Skills live at root `<name>/SKILL.md`; `opencode/` is the retired layout.
   Keep resources inside each skill; document intentional companion dependencies
   without assuming client-specific tool IDs. Install commit with conventionalcommits.
+- Initialize each new skill with `metadata.version: "0.1.0"` nested under
+  `metadata`, `cliff.toml` from `skill/references/collection-cliff.toml`, and
+  `CHANGELOG.md` with `# Changelog` and `## Unreleased`. The release workflow
+  owns subsequent version and changelog changes.
 - Read `skill/SKILL.md` for authoring rules. Keep skills agent-neutral;
   `compatibility` names actual runtime requirements, not OpenCode. Fixed headings
   and frontmatter Examples blocks are not required.
@@ -46,8 +50,11 @@ uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 pyt
 
 ## CI infrastructure
 
-- This repo's six-job adaptation is in docs/ci.md: check/lint/test run fully;
-  build/release/maintenance are deliberately skipped, with no publication side effects.
+- This repository pilots the tag-first contract in docs/ci.md. Branches check,
+  lint, build and test. Manual release prepares one commit/tag. Only the tag
+  run publishes versioned skill archives via ORAS and the global GitHub Release.
+  Run integration tests with Git and git-cliff 2.14.2 on PATH:
+  `uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration`.
 - `.github/actions/*/Dockerfile` symlinks select their Containerfile for native
   source-action bootstrap. Do not replace them with host/composite scripts.
 - Keep repository-only CI helpers under `.github/scripts/`; skill-bundled scripts

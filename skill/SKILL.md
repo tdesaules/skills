@@ -6,6 +6,8 @@ description: >-
   skill evaluations. Diagnose missing discovery separately from poor triggering
   or output quality. Not for general agent configuration, MCP servers, or plugins.
 license: GPL-3.0-or-later
+metadata:
+  version: "0.1.0"
 ---
 
 # Author Agent Skills
@@ -59,6 +61,11 @@ do not remove or relax them without the user's instruction.
 
 Use YAML block scalars for descriptions containing colons. Put custom properties
 under `metadata`; do not rely on every client ignoring unknown top-level fields.
+
+In the `tdesaules/skills` collection, initialize `metadata.version: "0.1.0"`
+as a nested string under `metadata`, copy the [release configuration](references/collection-cliff.toml)
+to the new skill's `cliff.toml`, and create `CHANGELOG.md` with `# Changelog`
+and `## Unreleased`. The release workflow owns subsequent version edits.
 
 The Markdown body has no prescribed headings. What I do/When to use me sections,
 an Examples block in the description, and third-person descriptions are not format
