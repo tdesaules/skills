@@ -26,7 +26,6 @@ Ajouter un chemin vérifié, un exemple ou un lien si cela évite une ambiguït�
 
 ## Publier et vérifier
 
-
 Vérifier les labels existants (`gh label list -R OWNER/REPO`). Appliquer le label d’entrée dès la création, par exemple `sortie-ready` sur `tdesaules/chez-moi`. Ajouter un label thématique uniquement s’il existe et s’applique. Ne pas créer de labels ni attribuer `sortie-in-progress`, `sortie-review` ou `sortie-done` à la création.
 
 Utiliser `gh issue create -R "$repo" --title "$titre" --body-file "$fichier" --label "$entree"` avec le Markdown en fichier ou sur stdin. Ne pas interpoler le contenu dans une commande shell. Relire l’issue via `gh issue view URL --json url,title,labels,state`, puis rendre le lien et les labels observés. « Mise en file » ne signifie pas que le worker a commencé ou terminé.

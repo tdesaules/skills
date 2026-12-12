@@ -1,6 +1,5 @@
 # Cycle de développement : exemple GitHub
 
-
 Ce cycle décrit la cible **si l’instance autorise les PR**. Il sert à orienter le demandeur, pas à ajouter une quatrième rubrique à l’issue. Vérifier le workflow en vigueur : une instance « commit local » ne publie rien. Créer le ticket n’autorise pas l’agent de saisie à pousser, ouvrir une PR ou fusionner.
 
 1. **Démarrage.** L’issue reçoit le label d’entrée. Sortie la prend en charge et la passe en cours. Le worker travaille sur la branche autorisée (`sortie/<numéro>` dans cet exemple) ; dès le premier commit publié, l’identité de publication ouvre une seule PR **draft** vers la branche cible du dépôt (`main` dans cet exemple), liée à l’issue (`Closes #<numéro>`). Un lien sur l’issue permet de suivre le diff.
