@@ -1,5 +1,5 @@
 name: main
-run-name: ${{ github.ref_type }} ${{ github.ref_name }} · ${{ github.event.head_commit.message }}
+run-name: (${{ github.ref_type }}/${{ github.ref_name }}) ${{ github.event.head_commit.message }}
 
 on:
   push:
