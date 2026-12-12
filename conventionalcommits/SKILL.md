@@ -55,6 +55,24 @@ for the workflow. Message-format guidance does not disable its proactive behavio
 4. Prefer one logical change per commit. A feature with its tests and docs remains one unit; multiple file types do not require a split.
 5. Keep the subject concise (aim <= 72 chars), imperative mood, no trailing period.
 
+## Choose a scope
+
+Read the repository's contribution rules and check how its release tooling
+selects components. The specification makes scopes optional; the project may
+require them. Prefer a stable component name from its documented vocabulary,
+package names or recent history. Check it against the actual changed paths.
+
+- If the component is `helm`, prefer `fix(helm): correct chart validation`
+  over a generic scope like `files`. Use the project's infrastructure scopes
+  for repository-only changes.
+- A path-based release planner can apply `feat(helm)` to **every** component
+  touched, even when only `helm` is named. Flag mismatches and recommend
+  separate messages for independent changes. Use a shared scope only for one
+  indivisible change where the project permits it.
+- If a project uses scopes to select releases, follow its exact names. Do not
+  assume git-cliff uses scopes, or that `perf` implies a patch unless configured.
+  Choose the type from the actual impact, never to force a release.
+
 ## Type lookup
 
 Pick the type matching what changed, not how it felt to write:

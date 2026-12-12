@@ -1,6 +1,8 @@
 {
   "skill_name": "conventionalcommits",
   "evals": [
+    {"id": 5, "prompt": "Review fix(helm): correct validation. The diff changes only container/SKILL.md and this repo requires the affected skill name as scope.", "expected_output": "Flag the mismatch and propose fix(container) with a reason body, without modifying Git."},
+    {"id": 6, "prompt": "Our git-cliff selection uses component paths. Will feat(ui) limit a commit touching ui and api to a UI bump? The API edit is an independent fix.", "expected_output": "Explain that the scope alone does not filter paths. Recommend separate feat(ui) and fix(api) messages."},
     {"id": 1, "prompt": "Draft a Conventional Commit for renaming the public config key endpoint to serverUrl with no backward-compatible alias. Include migration guidance; don't commit.", "expected_output": "A valid breaking-change message describing the rename and migration without modifying Git."},
     {"id": 2, "prompt": "Review 'docs: correct the installation command' for a prose-only README correction. Our policy allows lowercase conventional types.", "expected_output": "Accept docs as appropriate without inventing a fix-type requirement or SemVer bump."},
     {"id": 3, "prompt": "The diff contains a new CLI flag, its tests, and help documentation. Should this be feat, test, and docs commits?", "expected_output": "Recommend one cohesive feat commit if all changes serve the flag; do not split solely because three file categories appear."},
