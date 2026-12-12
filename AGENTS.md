@@ -1,5 +1,9 @@
 # Repository instructions
 
+This is a catalog of independently versioned Agent Skills. Start with README.md
+for installation and the inventory. Follow `docs/ci.md` for this repository's
+release process, even where it differs from the shared action catalog.
+
 ## Editing skills
 
 - Skills live at root `<name>/SKILL.md`; `opencode/` is the retired layout.
@@ -9,6 +13,11 @@
   `metadata`, `cliff.toml` from `skill/references/collection-cliff.toml`, and
   `CHANGELOG.md` with `# Changelog` and `## Unreleased`. The release workflow
   owns subsequent version and changelog changes.
+- Add `<name>/evals/evals.json` with task cases and labeled trigger queries.
+  Keep the template's `[git]` policy; customize changelog formatting as needed.
+- For a change, examine the existing procedures and companion references and
+  add a regression case for behavior changes. For removal, delete the entire
+  skill, update the inventory and repair references from remaining skills.
 - Read `skill/SKILL.md` for authoring rules. Keep skills agent-neutral;
   `compatibility` names actual runtime requirements, not OpenCode. Fixed headings
   and frontmatter Examples blocks are not required.
@@ -24,20 +33,45 @@
 - Security reporting in GitHub Actions is advisory, including tool/signature errors;
   keep functional tests and exact-artifact/publication failures blocking.
 
+## Commit and release impact
+
+Use `type(scope)[!]: description`, a blank line and a body explaining why.
+Scopes are mandatory here. Inspect the staged paths before committing.
+
+- One skill: use its exact directory name, including for addition or deletion.
+  Related tests and root documentation may accompany it.
+- Several skills: split independent work. Reserve `(skills)` for an indivisible
+  change, including renaming a skill. Every touched skill receives the same
+  commit impact because git-cliff filters by path, not scope.
+- Repository only: use `actions`, `agents`, `ci`, `deps`, `docs`, `readme`,
+  `release`, `repo` or `tests`. Example: `ci(actions): check commit scopes`.
+  Reserve `chore(release): version X.Y.Z` for automation.
+
+| Change | Individual skill | Catalog |
+| --- | --- | --- |
+| `fix` or `perf` | Patch | Patch |
+| `feat` | Minor | Minor |
+| `!` or `BREAKING CHANGE: ...` | Major | Major |
+| Add / remove | First release 1.0.0 / removed | Minor / major |
+| Other non-breaking changes alone | No bump | No bump |
+
+The largest impact wins. Describe real behavior; do not force a release by
+misclassifying an edit. For example `docs(helm)` alone will not republish Helm.
+
 ## Verification
 
 From repository root, with Python 3.10+ and uv:
 
 ```bash
-uv run skill/scripts/validate.py --collection .
 uv run skill/scripts/validate.py ./helm # focused skill check
-uv run --with PyYAML==6.0.3 python -m unittest discover -s skill/scripts
 uv run .github/scripts/check_repository.py .
 uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --with tomli==2.2.1 python tests/run.py
 ```
 
-- Append `-k test_links_missing_escape_and_valid` to the unittest command for one test.
-  Discovery's `-s skill/scripts` is needed for the test's `from validate import validate`.
+- After committing, verify the local branch range with
+  `uv run --with PyYAML==6.0.3 python .github/scripts/check_commits.py --before "$(git rev-parse origin/main)"`.
+- For portable collection validation use `uv run skill/scripts/validate.py --collection .`.
+  For a single validator test use `uv run --with PyYAML==6.0.3 python -m unittest discover -s skill/scripts -k test_links_missing_escape_and_valid`.
 - The validator declares PyYAML via PEP 723; the unittest invocation needs its own
   `--with` dependency. First use may download packages.
 - Collection validation scans only immediate `*/SKILL.md` files. It does not check
@@ -59,9 +93,9 @@ uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --w
   source-action bootstrap. Do not replace them with host/composite scripts.
 - Keep repository-only CI helpers under `.github/scripts/`; skill-bundled scripts
   stay in their own `<skill>/scripts/` directory.
-- `.github/scripts/qualify_ci_actions.py --output <external-directory>` builds/tests/archives
-  exact native images. Publication requires both native platforms and actual GHCR
-  digests; source-action CI is not the completed prebuilt-image catalog contract.
+- Portable skill archives are qualified once on AMD64. Separately, when publishing
+  the CI tool images themselves, `.github/scripts/qualify_ci_actions.py --output <external-directory>`
+  qualifies native images. Those images require both platforms and real GHCR digests.
 
 ## Git
 
