@@ -41,14 +41,7 @@ def verify(path, name):
 
 
 def main():
-    import tomllib
-
     tag = os.environ.get("GITHUB_REF_NAME") if os.environ["GITHUB_REF_TYPE"] == "tag" else None
-    for config in [Path("cliff.toml"), *(p.with_name("cliff.toml") for p in Path(".").glob("*/SKILL.md"))]:
-        if not tomllib.loads(config.read_text())["git"]["commit_parsers"]:
-            raise ValueError(f"No commit parsers: {config}")
-        if not config.with_name("CHANGELOG.md").read_text().startswith("# Changelog\n\n## Unreleased"):
-            raise ValueError(f"Missing Unreleased section next to {config}")
     expected = selection(tag)
     directory = Path("packages")
     testing = os.environ["GITHUB_JOB"] == "test"

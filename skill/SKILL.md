@@ -62,15 +62,38 @@ do not remove or relax them without the user's instruction.
 Use YAML block scalars for descriptions containing colons. Put custom properties
 under `metadata`; do not rely on every client ignoring unknown top-level fields.
 
-In the `tdesaules/skills` collection, initialize `metadata.version: "0.1.0"`
-as a nested string under `metadata`, copy the [release configuration](references/collection-cliff.toml)
-to the new skill's `cliff.toml`, and create `CHANGELOG.md` with `# Changelog`
-and `## Unreleased`. The release workflow owns subsequent version edits.
-
 The Markdown body has no prescribed headings. What I do/When to use me sections,
 an Examples block in the description, and third-person descriptions are not format
 requirements. Follow the description guide's concise imperative activation phrasing;
 include examples where they improve decisions, usually in the body or evaluations.
+
+## Publishing in `tdesaules/skills` only
+
+These are collection conventions, not Agent Skills requirements. For a new skill:
+
+1. Add `<name>/SKILL.md` and `<name>/evals/evals.json` with task cases and
+   trigger queries. Register the skill in the root README table. Include
+   `references/`, `scripts/` and `assets/` only as needed.
+2. Initialize the frontmatter as shown below, preserving other metadata keys.
+   The release updater expects the two-space indent and double quotes.
+
+   ```yaml
+   metadata:
+     version: "0.1.0"
+   ```
+
+3. Copy the [git-cliff template](references/collection-cliff.toml) to
+   `<name>/cliff.toml`. Preserve its Git grouping policy. Create
+   `<name>/CHANGELOG.md` starting with `# Changelog`, a blank line and
+   `## Unreleased`. No workflow registration or individual Git tag is needed.
+4. Run `uv run .github/scripts/check_repository.py .` from the repository root.
+   The portable validator below does not check the collection's release files.
+
+For existing skills, preserve published versions and changelog history. Use
+Conventional Commits and separate unrelated skill edits: each affected directory
+receives the commit's impact. Manual release promotes new skills to `1.0.0`;
+after that `fix`/`perf` bump patch, `feat` minor and breaking changes major.
+The workflow records versions and changelogs together before tagging the catalog.
 
 ## Validation script
 

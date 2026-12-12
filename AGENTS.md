@@ -33,7 +33,7 @@ uv run skill/scripts/validate.py --collection .
 uv run skill/scripts/validate.py ./helm # focused skill check
 uv run --with PyYAML==6.0.3 python -m unittest discover -s skill/scripts
 uv run .github/scripts/check_repository.py .
-uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 python tests/run.py
+uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --with tomli==2.2.1 python tests/run.py
 ```
 
 - Append `-k test_links_missing_escape_and_valid` to the unittest command for one test.

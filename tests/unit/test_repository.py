@@ -1,11 +1,13 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / ".github/scripts"))
 spec = importlib.util.spec_from_file_location("check_repository", ROOT / ".github/scripts/check_repository.py")
 checks = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checks)
@@ -31,6 +33,31 @@ class RepositoryChecks(unittest.TestCase):
 
     def test_valid_evaluations(self):
         self.assertEqual(self.evaluate(), [])
+
+    def test_collection_release_contract(self):
+        template = ROOT / "skill/references/collection-cliff.toml"
+        policy = checks.cliff_policy(template)
+        config = self.skill / "cliff.toml"
+        notes = self.skill / "CHANGELOG.md"
+        source = self.skill / "SKILL.md"
+        source.write_text("---\nname: example\n---\n")
+        self.assertEqual(len(checks.release_errors(self.skill, policy)), 3)
+        config.write_bytes(template.read_bytes())
+        notes.write_text("# Changelog\n\n## Unreleased\n")
+        source.write_text('---\nmetadata:\n  version: "1.2.3"\n---\n')
+        self.assertEqual(checks.release_errors(self.skill, policy), [])
+        for invalid in ("[git", '[git]\ncommit_parsers = []',
+                        template.read_text().replace('group = "Added"', 'group = "Fixed"')):
+            with self.subTest(config=invalid):
+                config.write_text(invalid)
+                self.assertIn("cliff.toml", checks.release_errors(self.skill, policy)[0])
+        config.write_bytes(template.read_bytes())
+        notes.write_text("# Changelog\n\n## Unreleased-old\n")
+        self.assertIn("CHANGELOG.md", checks.release_errors(self.skill, policy)[0])
+        notes.write_text("# Changelog\n\n## Unreleased\n")
+        for invalid in ('"01.2.3"', '"v1.2.3"', '1.2.3', 'false'):
+            source.write_text(f"---\nmetadata:\n  version: {invalid}\n---\n")
+            self.assertIn("metadata.version", checks.release_errors(self.skill, policy)[0])
 
     def test_json_layout_without_forced_reflow(self):
         self.path.write_text('{"compact": true}\n', encoding="utf-8")

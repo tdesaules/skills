@@ -89,7 +89,7 @@ qualification and GHCR publication before transition to prebuilt digest referenc
 
 ```bash
 uv run .github/scripts/check_repository.py .
-uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 python tests/run.py
+uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --with tomli==2.2.1 python tests/run.py
 ```
 
 From the repository root (Python 3.10+ and [uv](https://docs.astral.sh/uv/) required):

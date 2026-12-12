@@ -78,6 +78,9 @@ when dedicated catalog actions are published and qualified on hosted runners.
 ## Checks and limits
 
 - Existing skill validator checks frontmatter and internal Markdown links.
+- `check` validates release metadata, changelog headings and TOML before lint
+  and build. Each skill's `[git]` policy must match the release template;
+  `[changelog]` formatting can vary independently.
 - `.github/scripts/check_repository.py` checks eval IDs, required strings, boolean trigger
   labels, duplicate JSON keys, fixture paths, skill-name matching and orphan evals.
   It parses Markdown links/reference links/images across skills, docs, root Markdown
@@ -98,7 +101,7 @@ when dedicated catalog actions are published and qualified on hosted runners.
 
 ```bash
 uv run .github/scripts/check_repository.py .
-uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 python tests/run.py
+uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --with tomli==2.2.1 python tests/run.py
 # With git-cliff 2.14.2 and Git on PATH (isolated temporary repositories):
 uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration
 python3 .github/scripts/qualify_ci_actions.py --output /absolute/external/skills-ci

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["PyYAML==6.0.3", "markdown-it-py==4.0.0", "mdurl==0.1.2"]
+# dependencies = ["PyYAML==6.0.3", "markdown-it-py==4.0.0", "mdurl==0.1.2", "tomli==2.2.1; python_version < '3.11'"]
 # ///
 """Repository CI: check skills, evaluation data, and local Markdown file links."""
 
@@ -11,7 +11,50 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
+import yaml
 from markdown_it import MarkdownIt
+
+from catalog import version
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
+
+def cliff_policy(path):
+    config = tomllib.loads(path.read_text(encoding="utf-8"))
+    policy = config["git"]
+    if not isinstance(policy, dict) or not isinstance(policy.get("commit_parsers"), list) or not policy["commit_parsers"]:
+        raise ValueError("expected nonempty git.commit_parsers")
+    if not all(isinstance(rule, dict) and rule.get("group") for rule in policy["commit_parsers"]):
+        raise ValueError("each commit parser requires a group")
+    return policy
+
+
+def release_errors(directory, policy=None):
+    errors = []
+    try:
+        actual = cliff_policy(directory / "cliff.toml")
+        if policy is not None and actual != policy:
+            errors.append("cliff.toml: [git] must match the collection release template")
+    except (OSError, ValueError, KeyError) as exc:
+        errors.append(f"cliff.toml: {exc}")
+    try:
+        lines = (directory / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+        if lines[:3] != ["# Changelog", "", "## Unreleased"]:
+            errors.append("CHANGELOG.md: expected # Changelog, blank line and ## Unreleased")
+    except (OSError, ValueError) as exc:
+        errors.append(f"CHANGELOG.md: {exc}")
+    if policy is not None:
+        try:
+            text = (directory / "SKILL.md").read_text(encoding="utf-8")
+            value = version(text)
+            if f'  version: "{value}"' not in text.split("\n---", 1)[0].splitlines():
+                raise ValueError('expected two spaces followed by version: "X.Y.Z"')
+        except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError) as exc:
+            errors.append(f"SKILL.md: invalid metadata.version: {exc}")
+    return errors
 
 
 def load_validator(root):
@@ -134,7 +177,14 @@ def check(root):
     if not skills:
         return {"valid": False, "skills": 0, "errors": ["no root-level skills found"]}
     validator = load_validator(root)
+    errors.extend(release_errors(root))
+    try:
+        policy = cliff_policy(root / "skill/references/collection-cliff.toml")
+    except (OSError, ValueError, KeyError) as exc:
+        errors.append(f"skill/references/collection-cliff.toml: {exc}")
+        policy = {}
     for skill in skills:
+        errors.extend(f"{skill.name}/{error}" for error in release_errors(skill, policy))
         result = validator.validate(skill)
         errors.extend(f"{skill.name}/SKILL.md: {error}" for error in result["errors"])
         path = skill / "evals/evals.json"
