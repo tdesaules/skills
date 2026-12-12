@@ -94,6 +94,13 @@ when dedicated catalog actions are published and qualified on hosted runners.
 
 ## Checks and limits
 
+Branch `check` validates every new non-merge commit in `before..HEAD`, or
+from the merge base with `origin/main` on a new branch. A squash commit is
+checked like any other single-parent commit. A tag checks the release subject.
+The [scope rules](../AGENTS.md#commit-and-release-impact) apply to bots too;
+Renovate uses `deps` for repository dependencies. The checker verifies the
+subject and breaking footer syntax; reviewers assess the rationale in the body.
+
 - Existing skill validator checks frontmatter and internal Markdown links.
 - `check` validates release metadata, changelog headings and TOML before lint
   and build. Each skill's `[git]` policy must match the release template;

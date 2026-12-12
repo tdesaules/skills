@@ -47,6 +47,11 @@ def subject(tag):
     return f"chore(release): version {tag}"
 
 
+def release_subject_matches(tag, message):
+    legacy = tag == FIRST and message == "chore(release): prepare 1.0.0"
+    return message == subject(tag) or legacy
+
+
 def selection(tag):
     current = versions("HEAD")
     if not tag:
@@ -57,8 +62,7 @@ def selection(tag):
         raise ValueError("Tag does not identify this checkout")
     git("merge-base", "--is-ancestor", "HEAD", "origin/main")
     message = git("log", "-1", "--format=%s")
-    legacy = tag == "1.0.0" and message == "chore(release): prepare 1.0.0"
-    if message != subject(tag) and not legacy:
+    if not release_subject_matches(tag, message):
         raise ValueError("Expected the preparation commit")
     base = previous("HEAD^")
     old = versions(base)

@@ -30,6 +30,15 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Validate commit subjects and affected skills
+        uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
+        with:
+          entrypoint: /bin/sh
+          args: .github/scripts/check-commits.sh
+        env:
+          BEFORE: ${{ github.event.before }}
       - name: Validate skills, evaluations and local links
         uses: ./.github/actions/check
 
