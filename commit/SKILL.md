@@ -41,18 +41,24 @@ instead of silently skipping it. Install both skills together.
 1. Inspect `git status --short`, `git diff`, `git diff --cached`, and
    `git log --oneline -10`. Read repository instructions. Account for pre-existing
    staged changes, untracked files, and partially staged files before touching the index.
-2. Group changes by independently revertible intent. Keep a feature with its
-   necessary tests/docs; separate unrelated formatting. Explain genuinely ambiguous
-   groups before staging rather than guessing ownership.
+2. Group changes by independently revertible intent. Identify separately versioned
+   components and check whether releases select paths, scopes or both. Split
+   unrelated component changes, especially when their release impacts differ.
+   Keep a feature with its necessary tests/docs. For an indivisible cross-component
+   change, follow the repository's shared-scope convention. Explain genuinely
+   ambiguous groups before staging rather than guessing ownership.
 3. Stage explicit paths per group; stage only the intended hunks in mixed files.
    Use an index-only patch when no interactive terminal is available. Do not reset,
    overwrite, or include unrelated staged work. If the current index cannot be
-   safely separated with the available tools, report the conflict.
+   safely separated with the available tools, report the conflict. Leave automated
+   version bumps, changelog updates and release tags to the release workflow
+   unless explicitly requested or required for component initialization.
 4. Follow the loaded conventionalcommits skill. Draft a concise imperative subject
    and **always include a body explaining why** the change is needed, not a narration
    of changed lines. Do not invent rationale; resolve missing consequential intent.
 5. Run the relevant checks. Re-read `git diff --cached` and its scope before committing.
-   Stop on an empty group, credentials, or unresolved check/hook failures. Do not
+   Verify that the proposed scope matches the staged components, including
+   deleted and renamed paths. Stop on empty groups, credentials or check failures. Do not
    bypass hooks. If a hook modifies files, inspect and stage only intended fixes.
 6. Commit each unit, then inspect `git show --stat HEAD` and `git status --short`.
    Confirm the committed content and that unrelated work remains intact.
