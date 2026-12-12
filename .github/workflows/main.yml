@@ -23,12 +23,8 @@ jobs:
           endsWith(github.actor, '[bot]') &&
           github.event.head_commit.author.email == 'skills-release[bot]@users.noreply.github.com' &&
           startsWith(github.event.head_commit.message, 'chore(release): prepare ')) }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-26.04, ubuntu-26.04-arm]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -38,12 +34,8 @@ jobs:
 
   lint:
     needs: check
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-26.04, ubuntu-26.04-arm]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
@@ -81,11 +73,7 @@ jobs:
 
   test:
     needs: [check, lint, build]
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-26.04, ubuntu-26.04-arm]
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -104,13 +92,11 @@ jobs:
       - name: Run validator unit suites
         uses: ./.github/actions/test-python
       - name: Exercise release preparation in an isolated Git repository
-        if: matrix.runner == 'ubuntu-26.04'
         uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
         with:
           entrypoint: /bin/sh
           args: .github/scripts/test-release.sh
       - name: Generate source SBOM
-        if: matrix.runner == 'ubuntu-26.04'
         id: sbom
         continue-on-error: true
         uses: tdesaules/github-actions/security/new-sbom@f08bc803ae7557fa6805ad58bb44d4b3b28ae60d
@@ -124,7 +110,7 @@ jobs:
           sbom: sbom.spdx.json
           fail-on: none
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always() && matrix.runner == 'ubuntu-26.04'
+        if: always()
         continue-on-error: true
         with:
           name: security-${{ github.sha }}

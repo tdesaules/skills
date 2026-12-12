@@ -12,8 +12,10 @@ that of the Docker action catalog described in the `github-actions` skill.
 
 There is no pull request trigger. The release App's generated branch commit
 is excluded from qualification by actor type, author and subject; a skipped
-branch run may still be visible. The tag is qualified independently. Full
-checks run on hosted AMD64 and ARM64, with a single architecture-neutral build.
+branch run may still be visible. The tag is qualified independently. Portable
+archives need only one AMD64 run per phase. On branch pushes, `publish` and
+`release` appear as skipped jobs. Only `publish` uses a matrix, one job per
+changed skill on a release tag.
 
 ## Release procedure
 
@@ -54,7 +56,7 @@ and atomically pushes it and its tag. Build and publication read that snapshot.
 
 Each package contains the tracked files in one skill folder, with deterministic
 order, times, ownership and executable modes. Test compares every archive member
-with Git and verifies the build receipt on both platforms. ORAS publishes the
+with Git and verifies the build receipt. ORAS publishes the
 same bytes under `ghcr.io/tdesaules/skills/<name>:<skill-version>`. No catalog
 OCI artifact or per-skill Git tag is created. For example, after publication:
 
