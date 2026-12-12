@@ -8,7 +8,7 @@ description: >-
   generic container builds or general Kubernetes administration.
 license: GPL-3.0-or-later
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Configure vLLM serving

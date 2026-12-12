@@ -8,7 +8,7 @@ description: >-
 license: GPL-3.0-or-later
 compatibility: Requires a compatible container engine; Podman preferred when no engine is prescribed. Registry operations require network access.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # OCI containers

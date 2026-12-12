@@ -7,7 +7,7 @@ description: >-
   committing, rewriting history, or configuring release automation.
 license: GPL-3.0-or-later
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   audience: developers
   workflow: git-commit-message
 ---

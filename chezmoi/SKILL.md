@@ -8,7 +8,7 @@ description: >-
 license: GPL-3.0-or-later
 compatibility: Requires chezmoi; Git for source history and configured secret providers when used.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
   audience: dotfiles-maintainers
   workflow: chezmoi-apply-verify
 ---

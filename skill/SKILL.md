@@ -7,7 +7,7 @@ description: >-
   or output quality. Not for general agent configuration, MCP servers, or plugins.
 license: GPL-3.0-or-later
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Author Agent Skills

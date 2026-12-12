@@ -1,3 +1,19 @@
 # Changelog
 
 ## Unreleased
+
+## 1.0.0 - 2026-12-12
+
+### Added
+
+- **chezmoi** new → 1.0.0
+- **commit** new → 1.0.0
+- **container** new → 1.0.0
+- **conventionalcommits** new → 1.0.0
+- **devenv** new → 1.0.0
+- **github-actions** new → 1.0.0
+- **helm** new → 1.0.0
+- **pantavisor** new → 1.0.0
+- **skill** new → 1.0.0
+- **sortie** new → 1.0.0
+- **vllm** new → 1.0.0

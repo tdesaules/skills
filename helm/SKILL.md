@@ -8,7 +8,7 @@ description: >-
 license: GPL-3.0-or-later
 compatibility: Requires Helm; cluster operations additionally require Kubernetes access and the intended context/namespace.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Helm charts and releases
