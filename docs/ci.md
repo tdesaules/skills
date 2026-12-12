@@ -67,6 +67,23 @@ tar -xzf helm-1.0.0.tar.gz
 
 Prefer the immutable digest from the GitHub Release for reproducible installs.
 
+### Identify a skill in GHCR
+
+ORAS is the client, not the artifact type. A runnable image and a skill can
+both use an OCI image manifest. Inspect the declared type and payload instead
+of relying on the registry UI or the manifest's top-level `mediaType`:
+
+```bash
+oras manifest fetch ghcr.io/tdesaules/skills/helm:1.0.0 |
+  jq -e '.artifactType == "application/vnd.tdesaules.agent-skill.v1"
+    and (.layers | length) == 1
+    and .layers[0].mediaType == "application/gzip"
+    and .layers[0].annotations["org.opencontainers.image.title"] == "helm-1.0.0.tar.gz"'
+```
+
+This checks the declared packaging convention, not authenticity. Compare the
+downloaded archive's SHA-256 with the layer digest from the pinned manifest.
+
 ## Bootstrap
 
 The five existing [source actions](../.github/actions/README.md) remain in use.
