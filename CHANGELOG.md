@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-12
+
+### Added
+
+- **commit** 1.0.0 → 1.1.0
+- **conventionalcommits** 1.0.0 → 1.1.0
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.0.0...1.1.0)
+
 ## 1.0.0 - 2026-12-12
 
 ### Added
