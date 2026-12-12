@@ -36,6 +36,14 @@ class ReleaseTest(unittest.TestCase):
             Path(name, "SKILL.md").write_text(f'---\nname: {name}\nmetadata:\n  version: "0.1.0"\n---\n')
         self.commit("feat: introduce two skills")
         self.assertEqual(self.release(), "1.0.0")
+        self.assertEqual(git("log", "-1", "--format=%s"), "chore(release): version 1.0.0")
+
+    def test_detached_checkout_requires_annotated_tag(self):
+        git("checkout", "--detach", "-q", git("rev-parse", "HEAD"))
+        self.assertEqual(selection("1.0.0"), {"alpha": "1.0.0", "beta": "1.0.0"})
+        git("tag", "1.0.1")
+        with self.assertRaisesRegex(ValueError, "annotated"):
+            selection("1.0.1")
 
     def commit(self, message):
         git("add", ".")
