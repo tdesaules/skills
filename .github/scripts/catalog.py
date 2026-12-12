@@ -1,7 +1,6 @@
 """Shared release identities. All paths are relative to a clean checkout."""
 
 import os
-from pathlib import Path
 import re
 import subprocess
 
@@ -52,19 +51,19 @@ def release_subject_matches(tag, message):
     return message == subject(tag) or legacy
 
 
-def selection(tag):
-    current = versions("HEAD")
+def selection(tag, revision="HEAD"):
+    current = versions(revision)
     if not tag:
         return current
     if not VERSION.fullmatch(tag) or git("cat-file", "-t", f"refs/tags/{tag}") != "tag":
         raise ValueError("Expected an annotated stable SemVer tag")
-    if git("rev-parse", f"refs/tags/{tag}^{{commit}}") != git("rev-parse", "HEAD"):
+    if git("rev-parse", f"refs/tags/{tag}^{{commit}}") != git("rev-parse", revision):
         raise ValueError("Tag does not identify this checkout")
-    git("merge-base", "--is-ancestor", "HEAD", "origin/main")
-    message = git("log", "-1", "--format=%s")
+    git("merge-base", "--is-ancestor", revision, "origin/main")
+    message = git("log", "-1", "--format=%s", revision)
     if not release_subject_matches(tag, message):
         raise ValueError("Expected the preparation commit")
-    base = previous("HEAD^")
+    base = previous(f"{revision}^")
     old = versions(base)
     if not base and tag != FIRST:
         raise ValueError("Initial release must be 1.0.0")
@@ -72,7 +71,8 @@ def selection(tag):
         raise ValueError("Catalog version must increase")
     changed = {name: v for name, v in current.items() if old.get(name) != v}
     for folder, value in [(".", tag), *changed.items()]:
-        notes = Path(folder, "CHANGELOG.md").read_text()
+        path = "CHANGELOG.md" if folder == "." else f"{folder}/CHANGELOG.md"
+        notes = git("show", f"{revision}:{path}") + "\n"
         if not notes.startswith(f"# Changelog\n\n## Unreleased\n\n## {value} - "):
             raise ValueError(f"Missing release notes for {folder} {value}")
     for name, v in changed.items():

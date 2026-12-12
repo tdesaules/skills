@@ -7,7 +7,8 @@ that of the Docker action catalog described in the `github-actions` skill.
 | --- | --- | --- |
 | `main` | Branch push, including a merge on `main` | Check, lint, build and test the collection; no publication |
 | `release` | Manual dispatch on `main`, no inputs | Prepare one version commit and one annotated tag, or report no changes |
-| `main` | Tag push | Qualify the tagged checkout, publish changed skill archives, then publish the GitHub Release |
+| `main` | Tag push | Qualify the tagged checkout, publish changed or missing archives, then publish the GitHub Release |
+| `main` | Manual dispatch on `main` with `tag` | Recover an existing release using the current workflow and the original sources |
 | `maintenance` | Monday 03:00 UTC or manual on `main` | Source SBOM/Grype scan, Renovate and external link checks |
 
 There is no pull request trigger. The release App's generated branch commit
@@ -15,7 +16,7 @@ is excluded from qualification by actor type, author and subject; a skipped
 branch run may still be visible. The tag is qualified independently. Portable
 archives need only one AMD64 run per phase. On branch pushes, `publish` and
 `release` appear as skipped jobs. Only `publish` uses a matrix, one job per
-changed skill on a release tag.
+changed or missing skill on a release tag or recovery.
 
 ## Release procedure
 
@@ -30,9 +31,20 @@ changed skill on a release tag.
 3. Inspect the new `main` run on the tag. Confirm the GitHub Release contains
    a digest for every skill. GHCR visibility is independent of repository
    visibility; configure package access for the intended consumers.
-4. If publication fails, rerun the tag workflow before preparing another version.
-   Matching existing archives are downloaded and verified; conflicting bytes
-   fail publication. Never move a tag to repair a failed release.
+4. For a transient failure retry the tag run. To use a workflow fix, choose
+   **Actions → main → Run workflow**, select branch `main`, and enter the
+   existing tag (for example `1.1.0`). This publishes the selected version
+   without creating another commit or tag. Do not dispatch `release` for recovery.
+
+`check` verifies the annotated tag, its preparation commit and ancestry on
+`main`. It pins the target SHA and checks GHCR for every version in the catalog.
+Only a missing manifest (HTTP 404) schedules a backfill. Access errors and outages
+fail the run. Unchanged skills are recovered from the tag that introduced their
+version, so later documentation edits do not change the original payload.
+Existing digests are pinned for the run. For versions changed by the selected
+tag, a retry verifies the published bytes against the original build inputs
+instead of pushing over them. The GitHub Release uses the tagged changelog and
+requires all expected OCI references.
 
 For each new skill initialize `metadata.version` to `"0.1.0"`, copy
 [the template](../skill/references/collection-cliff.toml) to its `cliff.toml`

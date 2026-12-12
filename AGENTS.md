@@ -85,8 +85,9 @@ uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --w
 ## CI infrastructure
 
 - This repository pilots the tag-first contract in docs/ci.md. Branches check,
-  lint, build and test. Manual release prepares one commit/tag. Only the tag
-  run publishes versioned skill archives via ORAS and the global GitHub Release.
+  lint, build and test. Manual release prepares one commit/tag. Tag pushes
+  and explicit recovery of an existing tag via `main` publish versioned skill
+  archives via ORAS and the global GitHub Release.
   Run integration tests with Git and git-cliff 2.14.2 on PATH:
   `uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration`.
 - `.github/actions/*/Dockerfile` symlinks select their Containerfile for native

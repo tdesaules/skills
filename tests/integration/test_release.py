@@ -1,5 +1,7 @@
 """Release integration cases use an isolated repository, never a remote."""
 
+import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -7,12 +9,17 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".github/scripts"))
 from catalog import git, selection, versions  # noqa: E402
 from packages import build, verify  # noqa: E402
 from prepare import prepare  # noqa: E402
+import github_release  # noqa: E402
+import packages  # noqa: E402
+import publication_plan  # noqa: E402
+import registry  # noqa: E402
 
 
 class ReleaseTest(unittest.TestCase):
@@ -93,3 +100,48 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(selection("2.0.0"), {})
         with self.assertRaises(ValueError):
             selection("1.0.0")
+
+    def test_partial_publication_recovery(self):
+        original = git("rev-parse", "HEAD")
+        Path("alpha/notes").write_text("not shipped in alpha 1.0.0")
+        self.commit("docs(alpha): clarify usage")
+        Path("beta/tool").write_text("feature")
+        self.commit("feat(beta): add option")
+        self.assertEqual(self.release(), "1.1.0")
+        target = git("rev-parse", "HEAD")
+        Path("beta/tool").write_text("later change")
+        self.commit("fix(beta): subsequent fix")
+
+        with patch.object(publication_plan, "manifest", side_effect=lambda n, v: {"beta": "existing"}.get(n)):
+            plan = publication_plan.plan("1.1.0", recovery=True)
+        self.assertEqual(plan["sources"], {"alpha": original, "beta": target})
+        self.assertEqual(plan["reused"], {"beta": "existing"})
+        with self.assertRaisesRegex(ValueError, "push revision"):
+            publication_plan.plan("1.1.0")
+        with patch.dict(os.environ, GITHUB_REF_TYPE="branch", GITHUB_EVENT_NAME="workflow_dispatch",
+                        GITHUB_OUTPUT=os.devnull, PUBLICATION_PLAN=json.dumps(plan), GITHUB_JOB="build"):
+            packages.main()
+            os.environ["GITHUB_JOB"] = "test"
+            packages.main()
+            verify(Path("packages/alpha-1.0.0.tar.gz"), "alpha", original)
+            verify(Path("packages/beta-1.1.0.tar.gz"), "beta", target)
+            os.environ["PACKAGES"] = Path("packages/receipt.json").read_text()
+            git("remote", "add", "origin", ".")
+            with patch.object(github_release, "manifest", side_effect=["new", "existing"]), \
+                    patch.object(github_release, "api", side_effect=[None, None, {"html_url": "test"}]) as api:
+                github_release.main()
+                self.assertEqual(api.call_args.args[2]["tag_name"], "1.1.0")
+            with patch.object(github_release, "manifest", side_effect=["new", "different"]):
+                with self.assertRaisesRegex(ValueError, "changed after planning"):
+                    github_release.main()
+
+    def test_missing_manifest_is_not_an_authentication_failure(self):
+        with patch.dict(os.environ, GITHUB_ACTOR="test", GH_TOKEN="test"):
+            for code in (404, 401, 403, 503):
+                responses = [io.BytesIO(b'{"token":"test"}'), HTTPError("url", code, "test", {}, None)]
+                with self.subTest(code=code), patch.object(registry, "urlopen", side_effect=responses):
+                    if code == 404:
+                        self.assertIsNone(registry.manifest("alpha", "1.0.0"))
+                    else:
+                        with self.assertRaises(HTTPError):
+                            registry.manifest("alpha", "1.0.0")

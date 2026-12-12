@@ -1,7 +1,13 @@
 name: main
-run-name: (${{ github.ref_type }}/${{ github.ref_name }}) ${{ github.event.head_commit.message }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('(recovery/{0}) Publish existing catalog tag', inputs.tag) || format('({0}/{1}) {2}', github.ref_type, github.ref_name, github.event.head_commit.message) }}
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing annotated catalog tag to recover from main (e.g. 1.1.0)
+        type: string
+        required: true
   push:
     branches: ['**']
     tags: ['**']
@@ -10,14 +16,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: skills-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+  group: skills-${{ github.workflow }}-${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
 # Native Docker source actions bootstrap the CI until qualified images are
 # published and action.yml references are pinned to their real registry digests.
 # No business-operation run steps or generic runtime dispatcher.
 jobs:
   check:
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      target: ${{ steps.policy.outputs.target || github.sha }}
+      tag: ${{ steps.policy.outputs.tag }}
+      plan: ${{ steps.policy.outputs.plan }}
     # The release App pushes this generated commit with its annotated tag.
     if: >-
       ${{ !github.event.deleted && !(github.ref == 'refs/heads/main' &&
@@ -32,13 +45,22 @@ jobs:
           persist-credentials: false
           ref: ${{ github.sha }}
           fetch-depth: 0
-      - name: Validate commit subjects and affected skills
+      - name: Validate commits or plan publication against GHCR
+        id: policy
         uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
         with:
           entrypoint: /bin/sh
           args: .github/scripts/check-commits.sh
         env:
           BEFORE: ${{ github.event.before }}
+          RECOVER_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Validate the recovered sources
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ steps.policy.outputs.target }}
+          persist-credentials: false
       - name: Validate skills, evaluations and local links
         uses: ./.github/actions/check
 
@@ -49,6 +71,7 @@ jobs:
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
+          ref: ${{ needs.check.outputs.target }}
           persist-credentials: false
       - name: Lint Python
         uses: ./.github/actions/lint-python
@@ -72,13 +95,15 @@ jobs:
           persist-credentials: false
       - name: Assemble deterministic skill archives
         id: packages
+        env:
+          PUBLICATION_PLAN: ${{ needs.check.outputs.plan }}
         uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
         with:
           entrypoint: /bin/sh
           args: .github/scripts/packages.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: skills-${{ github.sha }}
+          name: skills-${{ needs.check.outputs.target }}
           path: packages/
           overwrite: true
           if-no-files-found: error
@@ -94,14 +119,23 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: skills-${{ github.sha }}
+          name: skills-${{ needs.check.outputs.target }}
           path: packages
       - name: Verify archive contents, modes and hashes against Git
         id: packages
+        env:
+          PUBLICATION_PLAN: ${{ needs.check.outputs.plan }}
         uses: docker://alpine:3.23@sha256:f3d55900449227ae9e237ede521e7b665d53a253b42065ba90b9db9275e198ad
         with:
           entrypoint: /bin/sh
           args: .github/scripts/packages.sh
+      - name: Run source tests on the recovered revision
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ needs.check.outputs.target }}
+          fetch-depth: 0
+          persist-credentials: false
       - name: Run validator unit suites
         uses: ./.github/actions/test-python
       - name: Exercise release preparation in an isolated Git repository
@@ -126,14 +160,17 @@ jobs:
         if: always()
         continue-on-error: true
         with:
-          name: security-${{ github.sha }}
+          name: security-${{ needs.check.outputs.target }}
           overwrite: true
           path: |
             sbom.spdx.json
             grype.json
 
   publish:
-    if: github.ref_type == 'tag' && needs.build.outputs.changed == 'true'
+    if: >-
+      needs.check.outputs.tag != '' && needs.build.outputs.changed == 'true' &&
+      ((github.event_name == 'push' && github.ref_type == 'tag') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     needs: [check, lint, build, test]
     runs-on: ubuntu-26.04
     permissions:
@@ -155,7 +192,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: skills-${{ github.sha }}
+          name: skills-${{ needs.check.outputs.target }}
           path: packages
       - name: Reject conflicting versions and identify retries
         id: registry
@@ -165,6 +202,7 @@ jobs:
           args: .github/scripts/registry.sh
         env:
           PACKAGE: ${{ toJSON(matrix) }}
+          PUBLICATION_PLAN: ${{ needs.check.outputs.plan }}
           GH_TOKEN: ${{ github.token }}
       - name: Verify previously published bytes
         if: steps.registry.outputs.existing != ''
@@ -205,7 +243,9 @@ jobs:
   release:
     needs: [check, lint, build, test, publish]
     if: >-
-      ${{ !cancelled() && github.ref_type == 'tag' &&
+      ${{ !cancelled() && needs.check.outputs.tag != '' &&
+          ((github.event_name == 'push' && github.ref_type == 'tag') ||
+           (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) &&
           needs.check.result == 'success' && needs.lint.result == 'success' &&
           needs.build.result == 'success' && needs.test.result == 'success' &&
           ((needs.build.outputs.changed == 'true' && needs.publish.result == 'success') ||
@@ -228,4 +268,5 @@ jobs:
           args: .github/scripts/github_release.sh
         env:
           PACKAGES: ${{ needs.build.outputs.matrix }}
+          PUBLICATION_PLAN: ${{ needs.check.outputs.plan }}
           GH_TOKEN: ${{ github.token }}
