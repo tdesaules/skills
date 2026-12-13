@@ -31,7 +31,7 @@ class CommitPolicyTest(unittest.TestCase):
 
     def commit(self, title):
         git("add", ".")
-        git("commit", "-qm", title)
+        git("commit", "-qm", title, "-m", "Exercise component ownership in a temporary history.")
         return git("rev-parse", "HEAD")
 
     def test_entire_push_and_new_branch(self):
@@ -40,7 +40,7 @@ class CommitPolicyTest(unittest.TestCase):
         bad = self.commit("fix(beta): wrong scope")
         Path("README.md").touch()
         good = self.commit("docs(readme): document installation")
-        for before in (self.base, "0" * 40):
+        for before in (self.base, "0" * len(self.base)):
             self.assertEqual(revisions(before, None), [good, bad])
         self.assertIn("(alpha)", check_commit(bad))
         self.assertIsNone(check_commit(good))
@@ -58,8 +58,14 @@ class CommitPolicyTest(unittest.TestCase):
             self.assertIsNotNone(check_commit(self.commit(title)))
         Path("config").write_text("1")
         sha = self.commit("chore(release): version 1.1.0")
-        self.assertIsNone(check_commit(sha, "1.1.0"))
+        self.assertIsNotNone(check_commit(sha, "1.1.0"))
         self.assertIsNotNone(check_commit(sha, "1.1.1"))
         self.assertIsNotNone(check_commit(sha))
         git("tag", "-a", "1.1.0", "-m", "1.1.0")
+        self.assertIsNone(check_commit(sha, "1.1.0"))
         self.assertIsNone(check_commit(sha))
+
+    def test_require_body_before_trailers(self):
+        for suffix in ("", "\n\nRefs: #1", "\n\nBREAKING CHANGE: remove support"):
+            git("commit", "--allow-empty", "-qm", "fix(ci): repair check" + suffix)
+            self.assertIn("body", check_commit(git("rev-parse", "HEAD")))

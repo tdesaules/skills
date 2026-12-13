@@ -148,8 +148,11 @@ Branch `check` validates every new non-merge commit in `before..HEAD`, or
 from the merge base with `origin/main` on a new branch. A squash commit is
 checked like any other single-parent commit. A tag checks the release subject.
 The [scope rules](../AGENTS.md#commit-and-release-impact) apply to bots too;
-Renovate uses `deps` for repository dependencies. The checker verifies the
-subject and breaking footer syntax; reviewers assess the rationale in the body.
+Renovate uses `deps` for repository dependencies. The checker requires a scoped
+subject, a blank line and a nonempty explanatory paragraph before any trailers.
+A reference, signature or breaking footer alone is insufficient. Reviewers
+assess whether the paragraph explains why. Release subjects must match their
+annotated tag. The 72-character subject guideline is a recommendation.
 
 - Existing skill validator checks frontmatter and internal Markdown links.
 - The repository validator checks release metadata, changelog headings and TOML. Each skill's `[git]` policy must match the release template;

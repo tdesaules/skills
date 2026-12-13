@@ -34,21 +34,28 @@ def check_commit(sha, tag=None):
     if not match:
         return "expected type(scope)[!]: description"
     scope = match[1]
-    if tag:
-        if not VERSION.fullmatch(tag) or not release_subject_matches(tag, title):
-            return f"expected {subject(tag)}"
-        return None
-    if title.startswith("chore(release): version ") or title == "chore(release): prepare 1.0.0":
-        # A feature branch may have integrated main's release since its last push.
-        value = title.split()[-1]
-        if VERSION.fullmatch(value) and value in git("tag", "--points-at", sha).splitlines():
-            return None
-        return "version commits require the corresponding tag"
     if body and body[0].strip():
         return "separate the body from the subject with a blank line"
+    reason = False
+    footers = False
     for line in body:
         if re.match(r"(?i)^breaking[ -]change\s*:", line) and not re.match(r"^BREAKING[ -]CHANGE: \S", line):
             return "use BREAKING CHANGE: <migration details>"
+        if re.match(r"^(BREAKING CHANGE|[a-zA-Z0-9-]+)(: | #)", line):
+            footers = True
+        if not footers and line.strip():
+            reason = True
+    if not reason:
+        return "add a body explaining why the change is needed before any trailers"
+    if tag or title.startswith("chore(release): version ") or title == "chore(release): prepare 1.0.0":
+        # A feature branch may have integrated main's release since its last push.
+        value = tag or title.split()[-1]
+        if not VERSION.fullmatch(value) or not release_subject_matches(value, title):
+            return f"expected {subject(value)}"
+        ref = f"refs/tags/{value}"
+        if value not in git("tag", "--points-at", sha).splitlines() or git("cat-file", "-t", ref) != "tag":
+            return "version commits require the corresponding annotated tag"
+        return None
     names = affected(sha)
     if names:
         expected = next(iter(names)) if len(names) == 1 else "skills"
@@ -63,9 +70,9 @@ def revisions(before, tag):
     head = git("rev-parse", "HEAD")
     if tag:
         return [head]
-    if before == "0" * 40:
+    if before == "0" * len(head):
         before = git("merge-base", "origin/main", head)
-    if not re.fullmatch("[0-9a-f]{40}", before):
+    if len(before) != len(head) or not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", before):
         raise ValueError("Expected the full before SHA")
     if subprocess.run(["git", "cat-file", "-e", f"{before}^{{commit}}"]).returncode:
         git("fetch", "--no-tags", "origin", before)

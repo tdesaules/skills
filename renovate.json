@@ -2,5 +2,6 @@
   "extends": ["config:recommended"],
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
+  "commitBody": "Keep repository dependencies current with supported upstream releases.",
   "pinDigests": true
 }

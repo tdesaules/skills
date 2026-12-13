@@ -78,7 +78,7 @@ jobs:
       reused: ${{ steps.plan.outputs.reused }}
     steps:
       - id: plan
-        uses: tdesaules/github-actions/composites/skills/check@f4062e537282afa65a006eb5f43dacfa8b73de51
+        uses: tdesaules/github-actions/composites/skills/check@456082708fe2865e8ad3de9c5b79a73555a6d4e0
         with:
           before: ${{ github.event.before }}
           token: ${{ github.token }}
