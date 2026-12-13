@@ -1,3 +1,5 @@
+#!/bin/sh
+set -eu
 apk add --no-cache git python3 py3-yaml
 git config --global --add safe.directory "$PWD"
 wget -qO /tmp/cliff.tgz https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-x86_64-unknown-linux-musl.tar.gz

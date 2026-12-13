@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
-. .github/scripts/install-cliff.sh
+sh .github/scripts/install-cliff.sh
 exec python3 -B -m unittest discover -s tests/integration
