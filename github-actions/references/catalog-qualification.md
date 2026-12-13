@@ -3,6 +3,25 @@
 Only for the catalog publishing its own digest-pinned Docker steps. The existing
 bootstrap workflows may retain separate build/test jobs and prepare/publish modes.
 
+## Validate the actual planner first
+
+The following fields describe logical interfaces. The deployed catalog may map
+these to a parent `catalog.yml` and per-image `image.yml` workflow, for example
+`image-matrix`, `has-images`, `build-matrix` and `has-build`. Check the pinned
+inputs/outputs and their mappings rather than copying the example names.
+The existing catalog is an explicit exception to the consumer graph. Never
+migrate its own workflows merely to onboard another consumer.
+
+Compare the **same revision, event and diff** with the hosted execution plan.
+Count owners, not aliases or composites. Validate both legacy families and
+`steps/<family>/<operation>` owners. A published selector embeds its discovery
+code; updating Go source alone can leave a green hosted run with missing rows.
+If the selector or embedded publication planner is stale, stop before a catalog
+release. Consult the catalog's `steps/README.md` and the applicable bootstrap
+procedure. Verify native control archives, source, attempt, platform, receipts
+and remote digests before activating control pins. Verify that new owners are
+then qualified on both platforms. Repin composites and consumers separately.
+
 ## Shared plan and interfaces
 
 check is the sole source of selection for development/prepare/publish. Emit these

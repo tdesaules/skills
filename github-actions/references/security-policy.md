@@ -29,6 +29,15 @@ Do not treat missing files, unresolvable requirements or tool errors as evidence
 that a scan is unnecessary. Scan actionable packages and retain the actual
 outcome. This exception does not disable image or maintenance scans.
 
+For the skills composite, set `SYFT_SOURCE_NAME`, `SYFT_SOURCE_VERSION`
+and `SYFT_FILE_METADATA_SELECTION=all` on the Syft step. Retain the raw
+`syft.spdx.json` and the archive-bound `sbom.spdx.json`. Require every
+regular archive member to have a matching SHA-256. Include exact PEP 723
+requirements as declared dependencies. Run Grype only on a successful
+inventory with actionable dependencies; a successful file-only inventory
+writes `summary.json` without `grype.json`. Record scanner or inventory
+failures as advisory errors. Do not change qualification or publication gates.
+
 ## Step-level implementation
 
 1. Keep security operations in dedicated named steps, with bounded timeouts and

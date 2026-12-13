@@ -2,12 +2,37 @@
 
 Declare every application component as a literal job in `development.yaml`.
 Select with plan flags, not a component matrix. Only independent variants or
-publication fan-out justify a matrix. The following image-specific examples
-apply to the artifact-first Docker action catalog, not the consumer tag flow.
+publication fan-out justify a matrix. Explicit jobs let `container` depend on
+`src` and `chart` depend on `container`; a matrix row cannot be a `needs` target.
 
-The workflow contract linked from SKILL.md defines output names and routing. Here
-`has_images` means nonempty build_matrix; separate has_lint/has_tests flags gate
-lint_matrix/test_matrix. Tag validation selects published-image tests, never builds.
+## Consumer selection
+
+Use the [consumer contract](job-contract.md) for event and output names.
+For a branch push compute the net file diff from `before` to `after`; validate
+all incoming non-merge commit subjects independently of that net diff. A
+root README change needs documentation checks, not all packages. Files under
+`helm/` in the skills repository belong to the `helm` skill, even Markdown
+shipped in its archive. Changes to a shared validator or workflow can select
+the entire collection. Test-only changes run shared suites without forcing
+unrelated archive builds. Emit the reason and the exact selected names.
+
+On each tag verify the entire intended inventory, not just the tag push diff.
+Qualify changed versions and missing deliveries using their original sources;
+verify reused immutable identities. A change to an upstream component may
+select compatibility checks without changing downstream package versions.
+Do not confuse build, test, rescan, backfill and version-bump eligibility.
+
+A false step condition prevents execution, but the runner can still download
+or build nested actions when preparing a selected job. Keep expensive shared
+tests in `check` once, inspect setup costs and prefer published digests.
+
+## Action catalog selection only
+
+The image-specific examples below apply to the artifact-first Docker action
+catalog, not the consumer tag flow. See [catalog qualification](catalog-qualification.md).
+`has_images` means nonempty build_matrix in the example contract; separate
+has_lint/has_tests flags gate lint_matrix/test_matrix. Catalog tag validation
+selects published-image tests, never builds.
 
 ## Discover components from source
 
@@ -70,7 +95,7 @@ scripts; do not recursively scan ignored Yocto checkouts/build products.
 Emit build_matrix as a JSON object such as:
 
 ```json
-{"include":[{"component":"lint-example","directory":"lint/example","arch":"amd64","runner":"ubuntu-26.04"},{"component":"lint-example","directory":"lint/example","arch":"arm64","runner":"ubuntu-26.04-arm"}]}
+{"include":[{"component":"lint-example","directory":"steps/lint/example","arch":"amd64","runner":"ubuntu-26.04"},{"component":"lint-example","directory":"steps/lint/example","arch":"arm64","runner":"ubuntu-26.04-arm"}]}
 ```
 
 Also emit `has_images=true` or `false` as an explicit string output. Guard the
@@ -102,7 +127,7 @@ exceptions; avoid filtering out events needed to compute the selection.
 ## Separate construction and qualification
 
 The catalog qualification chain owns its plan and artifacts. Never pass needs
-across workflow runs. Keep consumer build/test steps inside named component jobs.
+across workflow runs. The following separate jobs are catalog-specific.
 Derive selection before checks, pass outputs from check, and keep build/test as
 separate jobs with bounded, non-fail-fast native AMD64/ARM64 matrices.
 

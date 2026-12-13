@@ -9,7 +9,8 @@ allowed only within the stated exception or an explicitly different repository c
 
 Co-locate `action.yml`, `Containerfile`, a fixed-operation Go executable, README,
 and tests. Put linters under `steps/lint/<linter>/`. Shared implementation packages are
-allowed, but each public action owns its executable/image; do not expose an
+allowed. Each image has exactly one owner; a compatibility alias may reuse a
+verified digest without a second recipe. Do not expose an
 arbitrary command or operation selector. CLI flags override explicitly forwarded
 INPUT_* values, then documented defaults.
 
@@ -22,8 +23,7 @@ For interpreters, libraries, build tools or a full distribution environment, cho
 a compatible allowlisted runtime rather than forcing that environment into scratch.
 Document the actual dependency requirements behind the choice; no tool-specific
 exception is needed for an allowed base. Include required configuration and licenses.
-Check the
-actual Docker action workspace/UID behavior; do not mechanically copy an application
+Check the actual Docker action workspace/UID behavior; do not mechanically copy an application
 image's non-root settings without testing writable outputs on the runner.
 
 ```yaml
@@ -43,8 +43,16 @@ runs:
 Resolve placeholders before use. `image: Dockerfile` is valid GitHub syntax but
 builds on invocation; released catalog actions use prebuilt, qualified digest
 references, published before use. Git references such as
-`uses: tdesaules/github-actions/steps/lint/hadolint@1.2.0` version the interface; `runs.image`
-selects the runtime. A full commit SHA pins the action source more strongly than a tag.
+`uses: tdesaules/github-actions/steps/lint/actionlint@<full-commit>` pin the
+interface inside the composite; `runs.image` selects the runtime. Verify both.
+
+For a bootstrap owner, compare the root-context `Containerfile` and the
+step-context `Dockerfile` including relative `COPY` paths. Keep installed
+Python dependencies out of the system environment: install in a separate
+stage as a non-root user and copy the pinned runtime closure. Configure Git
+trust only for the mounted workspace, not a wildcard. Never bake authentication
+headers into an image. Treat BuildKit warnings as review findings, not proof
+that a secret was exposed.
 
 ## Interface and qualification
 

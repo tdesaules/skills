@@ -16,13 +16,16 @@ compact titles such as `(branch/main) : docs(github-actions)` or
 `(tag/1.2.3) : chore(release)`. Never render the full commit body. GitHub
 evaluates `run-name` before jobs, so use known labels and a short fallback.
 Keep this display-only hint independent of validated scope and release routing.
-Disable cancellation
-for publications, serialize writes, and guard against main advancing.
+Disable cancellation for publications, serialize writes, and guard against main advancing.
 
 ## Planning
 
 `check` owns repository prerequisites (commit subjects and scopes, text files,
 conflicts, symlinks, valid workflow wiring), target resolution and selection.
+Require `type(scope): description` or `type(scope)!: description` for ordinary
+commits in this user's repositories. Validate each incoming non-merge commit
+against its own changed paths, not the combined push. Use the `conventionalcommits`
+companion for message semantics. Treat generated tag subjects separately.
 Identify actual components from source; compare exact names with the static
 jobs and their downstream gates. Reject orphan, missing and miswired jobs.
 Use NUL-delimited paths, both sides of renames, deleted paths, full before/after
@@ -37,6 +40,28 @@ publication matrix. Prefer a named plan artifact for large inputs. Job outputs
 are strings; compare explicitly or parse JSON. Plan both dependencies and steps:
 a changed application may require its container and then its Helm chart; a
 chart-only change need not rebuild the application. Use only actual dependencies.
+
+### Skills consumer interface
+
+Read `action.yml` at the caller's pinned SHA. In `tdesaules/skills`,
+`composites/skills/check` exposes these outputs through the `check` job:
+
+| Key | Meaning |
+| --- | --- |
+| `target`, `tag` | Full checkout commit; global version on tag pushes only |
+| `versions`, `sources` | JSON maps of individual versions and original Git commits by skill |
+| `components` | JSON map of booleans for **all** declared component IDs |
+| `lint`, `has-lint` | Literal path arrays by linter and a string selection flag |
+| `reused` | Previously resolved immutable references to recheck before release |
+| `matrix`, `publish` | Independent publication rows and a string flag for a nonempty matrix |
+
+Require the component set to match the job graph. Do not mix these keys with
+catalog-specific `has_images` or `test_matrix` flags. A skill name like
+`github-actions` is accessed via `fromJSON(needs.check.outputs.components)['github-actions']`.
+The planner's internal `test-suite` signal selects the validator, repository
+and isolated integration tests **once** in `check`, on the target checkout.
+Regression tests may exercise a temporary release but must not publish. Report
+discovered and selected counts separately from per-job validation counts.
 
 ## Qualification
 
@@ -69,7 +94,8 @@ if: >-
       fromJSON(needs.check.outputs.components)['helm'] == true }}
 ```
 
-Gate `publish` and `release` independently by event, validated tag and each
+Gate `publish` and `release` independently by push event, tag ref type,
+validated version equal to `github.ref_name`, successful prerequisites and each
 expected component result. An empty publication matrix must skip before
 expansion; allow a release with verified reused artifacts where applicable.
 Use per-component receipts, not colliding matrix outputs. Missing, duplicate,
@@ -83,7 +109,8 @@ checkout by event SHA with full history to preserve annotated tag objects.
 Keep `development` push-only. Retry a transient failure on the original tag run.
 The next versioned tag automatically reconciles the required set without a manual
 recovery input. A Git tag does not prove registry availability. Backfill missing
-versions from their original release sources only. Authentication failures,
+versions from their original release sources. Only an authenticated registry
+manifest 404 indicates absence. Authentication failures,
 conflicting bytes and registry outages are not evidence of absence. Recheck
 all references before recording the GitHub Release. Never move a tag.
 

@@ -35,7 +35,8 @@ For each component, select commits since the previous stable global tag by
 owned paths and require the matching scope in git-cliff's parsed context.
 Reject missing, unknown or mismatched scopes. Split independent edits; only
 allow a shared scope for deliberately coupled changes where defined by policy.
-The scope selects the owner and the type or breaking marker determines impact.
+Paths identify affected components, the scope confirms ownership, and the type
+or breaking marker determines impact.
 Run git-cliff separately per component, applying the highest impact once to
 that component's previous SemVer, not to the previous global tag number.
 
@@ -48,8 +49,7 @@ On the tag run read the recorded version and inject it as the image tag and
 prior state for an existing component. Do not query `latest` to infer a version.
 An app dependency pin is a separate input, not the image's own version.
 
-Separate **testing compatibility**
-from **adopting a dependency**. An upstream change may trigger integration
+Separate **testing compatibility** from **adopting a dependency**. An upstream change may trigger integration
 tests without selecting new downstream releases.
 
 Keep downstream dependencies pinned until explicitly advanced in versioned
@@ -248,10 +248,11 @@ qualification markers, and compatible run attempts before promotion.
   the complete PEM private key. Organization-level values must authorize each
   consuming repository. These names replace `RELEASE_APP_ID` and
   `RELEASE_APP_PRIVATE_KEY`; no personal access token or `RENOVATE_TOKEN` is needed.
-- Install the App on the selected repositories. Each release-preparation or
-  maintenance job calls `actions/create-github-app-token` pinned to a verified
-  commit, with `app-id: ${{ vars.BOT_APP_ID }}`,
-  `private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}`,
+- Install the App on the selected repositories. Pass `app-id: ${{ vars.BOT_APP_ID }}`
+  and `private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}` at the workflow boundary.
+  The preparation and maintenance composites each call a verified full commit
+  of `actions/create-github-app-token` with `app-id: ${{ inputs.app-id }}`,
+  `private-key: ${{ inputs.private-key }}`,
   `owner: ${{ github.repository_owner }}`, and
   `repositories: ${{ github.event.repository.name }}`. Pass that step's temporary
   token directly to the consuming action; never persist it in artifacts or reuse
@@ -285,8 +286,7 @@ Highlight high/critical findings and document database freshness. Report absent,
 ambiguous or altered advisory evidence as unresolved, not as a successful review
 and not as a CI failure. Retain real exit codes/diagnostics while allowing the
 job and release to continue, following the security policy linked from SKILL.md.
-Rescan published
-digests without rebuilding when only vulnerability data or review policy changed.
+Rescan published digests without rebuilding when only vulnerability data or review policy changed.
 
 Schedule containerized Renovate with the shared bot App's job-local installation
 token described above; disable duplicate

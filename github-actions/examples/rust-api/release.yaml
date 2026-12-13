@@ -1,0 +1,18 @@
+# Design example only. Resolve the proposed composite and CATALOG_SHA before use.
+name: release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: river-api-prepare
+  cancel-in-progress: false
+jobs:
+  release-prepare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: tdesaules/github-actions/composites/rust-api/release-prepare@CATALOG_SHA
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}

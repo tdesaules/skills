@@ -2,10 +2,10 @@
 name: github-actions
 description: >-
   Use when creating, reviewing, or debugging GitHub Actions workflows or action.yml:
-  CI/release/maintenance orchestration, changed-file matrices, dedicated Docker actions with
-  allowlisted runtime bases, GHCR publication, and release routing. Apply the user's catalog
-  and Pantavisor CI conventions. Not for standalone Containerfiles, generic Git
-  operations, or GitLab CI.
+  explicit component jobs, central composites and Docker steps, changed-file selection,
+  native matrices, git-cliff releases, GHCR/ORAS delivery, maintenance or run audits.
+  Apply the user's catalog and Pantavisor CI conventions. Not for standalone
+  Containerfiles, generic Git operations or GitLab CI.
 license: GPL-3.0-or-later
 compatibility: Local validation requires actionlint; hosted execution and publication require GitHub access and appropriate runners/credentials.
 metadata:
@@ -30,6 +30,13 @@ checks, not substitution with a bare base. If the companion is unavailable,
 preserve existing references and report the policy check as unresolved; workflow
 routing and syntax checks remain independently usable.
 
+Start by identifying the target: a **consumer** ships a product; the **action
+catalog** publishes the Docker tools used by those consumers. A consumer that
+publishes its own application image or generic OCI archive is still a consumer.
+Read the [consumer job contract](references/job-contract.md) for workflow edits
+and the [catalog exception](references/catalog-qualification.md) only for the
+catalog's own image qualification. Check the target repository's instructions.
+
 For migrations, old `main.yml` pipelines or questions about why a rule changed,
 read the [decision history and migration guide](references/evolution.md).
 Use the current contract below for new consumers.
@@ -42,6 +49,8 @@ Use the current contract below for new consumers.
   for schedules and manual maintenance on `main`. No PR event unless requested.
   A merge into `main` already generates a push. Allow direct pushes; protect
   against force-pushes in repository settings. Check hosted visibility separately.
+  Prefer `(branch/main) : docs(github-actions)` or `(tag/1.2.3) : chore(release)`
+  to displaying commit bodies. Treat titles as hints, never authorization.
 - Declare one **explicit job ID per component**, even for identical components.
   Use `<domain>-<operation>` for compound job IDs and corresponding composites
   (e.g. `release-prepare`, `chart-package`); preserve canonical component IDs.
@@ -59,19 +68,20 @@ Use the current contract below for new consumers.
   steps. Include transitive prerequisites. The planner and global checks needed
   to validate that plan are unconditional. See [selection](references/dynamic-matrices.md).
 - Only manual preparation writes release refs. Only a validated tag push
-  may distribute artifacts and write GitHub
-  Releases. Scope credentials and write/OIDC permissions to the responsible job.
+  may distribute artifacts and write GitHub Releases. Scope credentials and
+  write/OIDC permissions to the responsible job. Reconcile missing packages
+  automatically on tag pushes; no manual recovery input on `development`.
 - Preserve the artifact-first exception for the action catalog itself: published
   digests must exist before committing action metadata. Do not silently migrate
   its own bootstrap pipeline or unrelated consumers while adding step interfaces.
 
-## Catalog only: one Docker action, one task
+## Implementing central Docker steps
 
 - Keep each Docker action simple: give it one purpose, one input/output contract
   and one independently testable result. Validating inputs and checking the output
   are part of that task. Building an image, scanning it and publishing it are three
   tasks; connect them with named `uses:` steps, not a mode flag or all-in-one action.
-- Publish dedicated images to `ghcr.io/tdesaules/github-actions/<image>`. The repository's
+- Publish dedicated action images to `ghcr.io/tdesaules/github-actions/<image>`. The repository's
   `/actions` page is the execution UI, not the image registry.
 - Give each specialized operation its own directory, `action.yml`, `Containerfile`,
   fixed-operation Go executable, README, and tests. Put linters under `steps/lint/<linter>/`.
@@ -113,6 +123,10 @@ and state which binary the image embeds and which image the chart deploys.
 An upstream release does not itself select a downstream upgrade. See
 [component versioning](references/release-publishing.md#independent-component-versions).
 
+For a complete worked example, read [River API](examples/rust-api/README.md):
+Rust binaries via ORAS, a multi-platform OCI image and a Helm chart pinned to
+that image. Its proposed composite contracts are illustrative, not published pins.
+
 Apply native archive, index, GHCR digest and catalog-wide version rules to catalog
 images. For a binary, package, bootable image or source-only project, qualify the
 actual deliverable on its supported platforms and use its release format. Do not
@@ -121,9 +135,10 @@ case promote the exact qualified artifact; see [publication](references/release-
 
 ## Shared tooling and maintenance
 
-- Keep Buildah, Skopeo, Syft, Grype and Cosign containerized. Use **Grype, not Trivy**,
+- Keep Buildah, Skopeo, ORAS, Syft, Grype and Cosign containerized. Use **Grype, not Trivy**,
   with non-blocking security reporting; highlight high/critical findings without
-  making them a CI/release gate. Schedule
+  making them a CI/release gate. For a portable skill, verify the SPDX file
+  inventory before declaring a dependency scan `not_applicable`. Schedule
   containerized Renovate/rescans, with the shared bot GitHub App and no duplicate
   hosted Renovate App execution. Use `vars.BOT_APP_ID` and
   `secrets.BOT_APP_PRIVATE_KEY` for both release preparation and Renovate;
@@ -137,7 +152,9 @@ case promote the exact qualified artifact; see [publication](references/release-
 ## Agreed exceptions and reuse
 
 - Official checkout, artifact upload/download, and App-token actions may remain
-  Node actions pinned by commit. Inspect `runs.using`; `uses:` alone proves nothing.
+  Node actions pinned by commit. Inspect `runs.using` at that SHA; prefer a
+  supported runtime (Node 24 over Node 20). Verify inputs and compatibility
+  before bumping and check the nested pins, not just the caller.
 - Preserve the narrow qualified Buildah composite launcher: `vfs`, `chroot`, inner
   `--network=host`, scoped seccomp/AppArmor options. Do not extend it to arbitrary
   engine launchers, socket mounts, privileged mode, extra capabilities, or daemon changes.
@@ -151,13 +168,13 @@ case promote the exact qualified artifact; see [publication](references/release-
 
 ## Workflow execution contract
 
-Read [the job contract](references/job-contract.md) when creating or changing
-any of the three workflows, job conditions, outputs, or release routing. It defines the required
-event matrix, needs graph, output names, artifacts, and success criteria.
+For consumers keep these responsibilities visible. Omit inapplicable deliveries;
+use explicit `<component>-publish` jobs for ordered registry writes or distinct
+credentials. Separate package creation from distribution and release notes.
 
 | Job | Responsibility | Dependencies |
 | --- | --- | --- |
-| `check` | Validate refs, repository hygiene, component wiring and select work | none |
+| `check` | Validate refs, hygiene and component wiring, plan work and run applicable shared suites once | none |
 | `lint` | Selected static checks | check |
 | `<component>` | Build/package, test exact bytes, inventory, scan, transfer qualification | check, lint, actual upstream components |
 | `publish` | Verify receipts and distribute artifacts | check, lint, relevant component jobs |
@@ -188,9 +205,10 @@ blocking. `tested: true` means functional qualification, not security approval.
 3. Implement the three-workflow execution contract, keeping routing, dependencies,
    conditions, matrices and permissions visible. Discover components from source, action metadata
    and build dependencies; do not add a central catalog manifest/lockfile or
-   catalog-level `catalog/`, `config/`, `security/` trees. Keep tool config at the root.
-   The build step emits untested candidates; the qualification step verifies and exercises
-   those artifacts, generates SBOMs/scans, rechecks integrity, then emits `tested: true`.
+   catalog-level `catalog/`, `config/`, `security/` trees. Root configuration
+   covers shared policy; components own their git-cliff configs and changelogs.
+   Build once and qualify the exact candidate. Emit `tested: true` only for
+   functional success with verified integrity. Record advisory evidence separately.
 4. Validate source selection and skipped/failed/cancelled dependencies. Use
    [dynamic matrices](references/dynamic-matrices.md) for changed-file workflows.
 5. For container actions, read [Docker action contracts](references/docker-actions.md).
@@ -239,9 +257,11 @@ Test relevant cases: empty matrices, missing history, renames/deletions, shared
 dependencies, skipped and failed jobs, invalid inputs, filenames with spaces,
 artifact ownership, partial retries, and release races. Keep reports on failures.
 
-Audit all jobs across the three workflows for business-operation `run:` steps and temporary bridges.
-Inspect every action's actual runtime, dedicated multistage recipe, allowed bases and
-native variants. Test artifact pagination and exclude private signing material.
+For an execution review, use the [hosted audit procedure](references/run-audit.md).
+Trace all jobs through pinned composites to actual runtimes, including skipped
+steps, build/pull overhead and bootstrap bridges. Inspect each image owner's
+recipe, allowed bases and native variants. Paginate jobs, annotations and
+artifacts; exclude credentials and private signing material.
 
 Return `file:line → defect → consequence → correction` for reviews. For edits,
 return changed paths, commands/results, evidence locations, and external setup

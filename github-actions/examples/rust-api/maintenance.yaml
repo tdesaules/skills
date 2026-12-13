@@ -1,0 +1,22 @@
+# Design example only. Resolve the proposed composite and CATALOG_SHA before use.
+name: maintenance
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 4 * * 1'
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: river-api-maintenance
+  cancel-in-progress: false
+jobs:
+  maintenance:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: tdesaules/github-actions/composites/rust-api/maintenance@CATALOG_SHA
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          token: ${{ github.token }}

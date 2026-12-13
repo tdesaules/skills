@@ -1,0 +1,216 @@
+# Design example only. CATALOG_SHA and API-specific composite contracts must be resolved first.
+name: development
+run-name: >-
+  (${{ github.ref_type }}/${{ github.ref_name }}) :
+  ${{ github.ref_type == 'tag' && 'chore(release)' ||
+      startsWith(github.event.head_commit.message, 'Merge ') && 'merge' ||
+      format('{0}{1}',
+        startsWith(github.event.head_commit.message, 'feat(') && 'feat' ||
+        startsWith(github.event.head_commit.message, 'fix(') && 'fix' ||
+        startsWith(github.event.head_commit.message, 'perf(') && 'perf' ||
+        startsWith(github.event.head_commit.message, 'docs(') && 'docs' ||
+        startsWith(github.event.head_commit.message, 'chore(') && 'chore' || 'push',
+        contains(github.event.head_commit.message, '(src)') && '(src)' ||
+        contains(github.event.head_commit.message, '(container)') && '(container)' ||
+        contains(github.event.head_commit.message, '(chart)') && '(chart)' ||
+        contains(github.event.head_commit.message, '(release)') && '(release)' || '') }}
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: api-development-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+jobs:
+  check:
+    if: >-
+      ${{ !github.event.deleted && !(github.ref == 'refs/heads/main' &&
+          github.actor == 'river-api-bot[bot]' &&
+          github.event.head_commit.author.email == 'river-api-bot[bot]@users.noreply.github.com' &&
+          startsWith(github.event.head_commit.message, 'chore(release): version ')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      plan: ${{ steps.check.outputs.plan }}
+      tag: ${{ steps.check.outputs.tag }}
+      target: ${{ steps.check.outputs.target }}
+      lint: ${{ steps.check.outputs.lint }}
+      has-lint: ${{ steps.check.outputs.has-lint }}
+      src: ${{ steps.check.outputs.src }}
+      container: ${{ steps.check.outputs.container }}
+      chart: ${{ steps.check.outputs.chart }}
+      image-digest: ${{ steps.check.outputs.image-digest }}
+    steps:
+      - id: check
+        uses: tdesaules/github-actions/composites/rust-api/check@CATALOG_SHA
+        with:
+          before: ${{ github.event.before }}
+          token: ${{ github.token }}
+
+  lint:
+    needs: check
+    if: needs.check.outputs.has-lint == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: tdesaules/github-actions/composites/lint@CATALOG_SHA
+        with:
+          target: ${{ needs.check.outputs.target }}
+          lint: ${{ needs.check.outputs.lint }}
+
+  src:
+    needs: [check, lint]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' && needs.check.outputs.src == 'true' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-26.04}
+          - {arch: arm64, runner: ubuntu-26.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: tdesaules/github-actions/composites/rust-api/qualify@CATALOG_SHA
+        with:
+          plan: ${{ needs.check.outputs.plan }}
+          arch: ${{ matrix.arch }}
+
+  container:
+    needs: [check, lint, src]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' && needs.check.outputs.container == 'true' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          ((needs.check.outputs.src == 'true' && needs.src.result == 'success') ||
+           (needs.check.outputs.src == 'false' && needs.src.result == 'skipped')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-26.04}
+          - {arch: arm64, runner: ubuntu-26.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: tdesaules/github-actions/composites/container/qualify@CATALOG_SHA
+        with:
+          plan: ${{ needs.check.outputs.plan }}
+          arch: ${{ matrix.arch }}
+          token: ${{ github.token }}
+
+  src-publish:
+    needs: [check, lint, src, container]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.result == 'success' && needs.check.outputs.tag == github.ref_name &&
+          needs.check.outputs.src == 'true' && needs.src.result == 'success' &&
+          ((needs.check.outputs.container == 'true' && needs.container.result == 'success') ||
+           (needs.check.outputs.container == 'false' && needs.container.result == 'skipped')) &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions: {contents: read, packages: write, id-token: write}
+    steps:
+      - uses: tdesaules/github-actions/composites/rust-api/publish-oras@CATALOG_SHA
+        with:
+          plan: ${{ needs.check.outputs.plan }}
+          token: ${{ github.token }}
+
+  container-publish:
+    needs: [check, lint, src, src-publish, container]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.result == 'success' && needs.check.outputs.tag == github.ref_name &&
+          needs.check.outputs.container == 'true' && needs.container.result == 'success' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          ((needs.check.outputs.src == 'true' && needs.src.result == 'success' && needs.src-publish.result == 'success') ||
+           (needs.check.outputs.src == 'false' && needs.src.result == 'skipped' && needs.src-publish.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions: {contents: read, packages: write, id-token: write}
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - id: publish
+        uses: tdesaules/github-actions/composites/container/publish@CATALOG_SHA
+        with:
+          plan: ${{ needs.check.outputs.plan }}
+          token: ${{ github.token }}
+
+  chart:
+    needs: [check, lint, container, container-publish]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' && needs.check.outputs.chart == 'true' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          ((needs.check.outputs.container == 'true' && needs.container.result == 'success') ||
+           (needs.check.outputs.container == 'false' && needs.container.result == 'skipped')) &&
+          ((github.ref_type == 'branch' && needs.container-publish.result == 'skipped') ||
+           (github.ref_type == 'tag' && needs.check.outputs.tag == github.ref_name &&
+            ((needs.check.outputs.container == 'true' && needs.container-publish.result == 'success' && needs.container-publish.outputs.digest != '') ||
+             (needs.check.outputs.container == 'false' && needs.container-publish.result == 'skipped' && needs.check.outputs.image-digest != '')))) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: tdesaules/github-actions/composites/chart/qualify@CATALOG_SHA
+        with:
+          plan: ${{ needs.check.outputs.plan }}
+          candidate-digest: ${{ needs.container-publish.outputs.digest }}
+          pinned-digest: ${{ needs.check.outputs.image-digest }}
+          token: ${{ github.token }}
+
+  chart-publish:
+    needs: [check, lint, container, container-publish, chart]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.result == 'success' && needs.check.outputs.tag == github.ref_name &&
+          needs.check.outputs.chart == 'true' && needs.chart.result == 'success' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          ((needs.check.outputs.container == 'true' && needs.container.result == 'success' && needs.container-publish.result == 'success') ||
+           (needs.check.outputs.container == 'false' && needs.container.result == 'skipped' && needs.container-publish.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions: {contents: read, packages: write, id-token: write}
+    steps:
+      - uses: tdesaules/github-actions/composites/chart/publish@CATALOG_SHA
+        with:
+          plan: ${{ needs.check.outputs.plan }}
+          token: ${{ github.token }}
+
+  release:
+    needs: [check, lint, src, src-publish, container, container-publish, chart, chart-publish]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.result == 'success' && needs.check.outputs.tag == github.ref_name &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          ((needs.check.outputs.src == 'true' && needs.src.result == 'success' && needs.src-publish.result == 'success') ||
+           (needs.check.outputs.src == 'false' && needs.src.result == 'skipped' && needs.src-publish.result == 'skipped')) &&
+          ((needs.check.outputs.container == 'true' && needs.container.result == 'success' && needs.container-publish.result == 'success') ||
+           (needs.check.outputs.container == 'false' && needs.container.result == 'skipped' && needs.container-publish.result == 'skipped')) &&
+          ((needs.check.outputs.chart == 'true' && needs.chart.result == 'success' && needs.chart-publish.result == 'success') ||
+           (needs.check.outputs.chart == 'false' && needs.chart.result == 'skipped' && needs.chart-publish.result == 'skipped')) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    concurrency:
+      group: river-api-release
+      cancel-in-progress: false
+    permissions: {contents: write, packages: read}
+    steps:
+      - uses: tdesaules/github-actions/composites/rust-api/release@CATALOG_SHA
+        with:
+          plan: ${{ needs.check.outputs.plan }}
+          token: ${{ github.token }}

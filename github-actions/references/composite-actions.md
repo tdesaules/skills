@@ -15,7 +15,8 @@ not a job: it cannot set `runs-on`, `needs`, job permissions or a matrix.
 - Keep checkout, upload/download and App-token operations inside the composite,
   using pinned official infrastructure actions. Preserve the narrow approved
   Buildah exception. Pass secrets explicitly as inputs only to authorized
-  actions. Do not expose a credential as an output.
+  actions. A composite cannot read `secrets` directly. Pass only the required
+  caller inputs; never expose a credential through composite or job outputs.
 - Document inputs and outputs. Composite inputs are strings; map outputs using
   `value: ${{ steps.<id>.outputs.<name> }}` and forward them through the job.
   Logs are grouped under the calling step. Retain per-operation diagnostics and
@@ -30,6 +31,11 @@ literal name. Use `composites/skills/qualify` with `name`, selected `source`
 and `version`; the `container` skill is not a container build. Give `publish`
 and `release` direct dependencies on each job and check each result against
 selection. Validate names, inputs and gates against every root `*/SKILL.md`.
+Update the compact title scope list on additions, renames and retirements.
+Review the pinned `skills/check`, `lint`, `skills/qualify`, `skills/publish`,
+`skills/release`, `skills/release-prepare` and `maintenance` composites under
+`composites/`. Treat the optional inputs of an older action as compatibility
+interfaces, not permission to add a manual `development` trigger.
 Reserve orchestration job IDs and reject names invalid as GitHub job IDs.
 
 For other consumers, choose actual product boundaries. A `src` job can compile
@@ -51,4 +57,4 @@ and add missing operations centrally before activating consumers.
    referenced commits across repository pushes; never squash away a pinned SHA.
 4. Publish the fixes to the catalog before rolling out consumers. Verify one
    selected component, an empty plan, multiple components, failure propagation,
-   version preparation and tag recovery on hosted runners before retiring bridges.
+   version preparation and automatic backfill on hosted runners before retiring bridges.

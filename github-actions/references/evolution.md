@@ -21,6 +21,21 @@ repository. Do not copy historical pins into new consumers.
 | 2026-12-13 | Introduce `steps/` and `composites/` without removing the old paths. Add nested discovery, one image owner per implementation, compatibility interfaces and contract tests. | **catalog** `addc1be`, `1e97ed2`, `df88094`, `298fa12` |
 | 2026-12-13 | Rename the consumer entrypoint to `development.yaml`. Declare each skill explicitly, require one composite per job, select work dynamically and check registration on additions and removals. | `8975cb8`, `0312f21`, `2d2d0fb`, `51bbbff` |
 
+## Subsequent refinements (December 13, 2026)
+
+- `dd81787`, `329cddd`, `21a1281`: use `release-prepare` and remove manual
+  recovery from `development`. The tag run handles missing packages automatically.
+- `677b587`, `9616368`, `2cb6b8c`: independent application, image and chart
+  versions, scope validation and a complete comparative release inventory.
+- `aaac352`, `852d2b1`: restore the shared test suites, adopt Node 24 actions,
+  verify SPDX file coverage, and distinguish file-only inventories from scans.
+  Compare [the baseline](https://github.com/tdesaules/skills/actions/runs/49159564082)
+  with [the corrected branch run](https://github.com/tdesaules/skills/actions/runs/49175365261).
+  These branch results do not prove publication or maintenance.
+- `a7ae633`, `a49b5e7`: use compact display-only titles without the commit body.
+- **Catalog** `f49960b`: a verification and promotion helper addresses old
+  controls missing nested owners. The helper's existence is not activation.
+
 ## Why preparation and publication are separate
 
 The original flow qualified artifacts during manual preparation. The version
@@ -87,8 +102,8 @@ the `helm` skill is a portable archive, not a Helm chart.
   keep the original object IDs. Do not change unrelated consumers.
 - Map each component to an explicit job and each job to one catalog composite.
   Update both `needs` and result gates. Choose static job identities, dynamic
-  selection, and independently gated linters. A scope documents commit intent;
-  changed paths still govern the skills catalog's per-directory version bumps.
+  selection, and independently gated linters. Validate the required scope against
+  the changed paths before applying each component’s highest release impact.
 - Introduce new interfaces alongside existing ones. Push the step revision
   before the composite revision and the catalog before consumers. Check every
   nested pin. A source Dockerfile is a bootstrap, not a published digest.

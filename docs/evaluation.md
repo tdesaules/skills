@@ -1,7 +1,7 @@
 # Evaluation workflow
 
 The `evals/evals.json` files contain behavioral prompts and labeled activation
-queries each. GitHub Actions has eleven behavioral cases, including multi-workflow routing,
+queries each. GitHub Actions covers consumer and action-catalog routing,
 prepare/tag separation, maintenance isolation, qualification evidence and advisory
 security failures and needs-based runtime selection. Pantavisor has three task
 cases and six activation queries. Inline scenarios need no additional files unless the case explicitly
