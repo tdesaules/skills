@@ -1,6 +1,7 @@
 {
   "skill_name": "commit",
   "evals": [
+    {"id": 8, "prompt": "The skills tag failed lint. Commit the repository-only shell fix so we can recover missing packages.", "expected_output": "Stage and test only the repair, use fix(ci) with a reason, preserve the failed tag and leave versions to normal catalog preparation."},
     {"id": 7, "prompt": "I changed only a shared validator in the skill component. Can I restrict verification to that component by committing fix(skill)?", "expected_output": "Keep the correct owner scope but check affected dependants too. Do not stage unrelated files or bump downstream versions merely because their tests run."},
     {"id": 5, "prompt": "In a path-versioned monorepo, commit a parser fix with its tests and an unrelated formatter feature. Release automation owns the changelogs.", "expected_output": "Make independent scoped fix and feat commits, keep the parser tests with the fix, include reasons, and leave generated versions and changelogs alone."},
     {"id": 6, "prompt": "Propose a commit for one atomic migration across two packages. The project requires the shared scope packages. Do not stage anything.", "expected_output": "Keep the coupled migration together, check both affected paths, use the shared scope, explain its release impact and do not mutate Git."},

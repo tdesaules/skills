@@ -53,6 +53,10 @@ instead of silently skipping it. Install both skills together.
    safely separated with the available tools, report the conflict. Leave automated
    version bumps, changelog updates and release tags to the release workflow
    unless explicitly requested or required for component initialization.
+   In `tdesaules/skills`, keep a repository-only repair separate from skill
+   edits. After a failed tag, commit the fix on main and let normal release
+   preparation advance the catalog. Never move the tag or edit skill versions
+   to trigger recovery.
 4. Follow the loaded conventionalcommits skill. Draft a concise imperative subject
    and **always include a body explaining why** the change is needed, not a narration
    of changed lines. Do not invent rationale; resolve missing consequential intent.
