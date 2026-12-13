@@ -7,7 +7,6 @@
 | Push to any branch | `development.yaml` | `check`, selected `lint` and explicit component jobs; no publication |
 | Manual on main, no inputs | `release.yaml` | `release-prepare` only; no lint, artifact builds, tests or publishing |
 | Stable annotated tag push | `development.yaml` | Validate and qualify the release set, distribute and create the release |
-| Manual recovery on main with a tag | `development.yaml` | Current orchestration, original sources, no new refs |
 | Schedule or manual on main | `maintenance.yaml` | `maintenance` only |
 
 Reject other manual refs explicitly. Prevent duplicate branch qualification
@@ -77,8 +76,9 @@ steps may continue on error; keep real outcomes and diagnostic uploads.
 
 Reject unannotated, moved, malformed, non-main or inconsistent tags. Pin the
 checkout by event SHA with full history to preserve annotated tag objects.
-On recovery resolve an existing tag on main and use its sources, not current
-main content. A Git tag does not prove registry availability. Backfill missing
+Keep `development` push-only. Retry a transient failure on the original tag run.
+The next versioned tag automatically reconciles the required set without a manual
+recovery input. A Git tag does not prove registry availability. Backfill missing
 versions from their original release sources only. Authentication failures,
 conflicting bytes and registry outages are not evidence of absence. Recheck
 all references before recording the GitHub Release. Never move a tag.

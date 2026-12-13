@@ -57,8 +57,9 @@ not a reason to run the full product pipeline during every manual dispatch.
    deliveries. Resolve the whole catalog. Reuse verified digests, recover
    missing versions from their original commits and block conflicting bytes.
    A manifest 404 after authentication is distinct from a failed token request,
-   401, 403 or outage. For a workflow fix, dispatch **development** on `main`
-   with the existing tag; rerunning the old run uses the old workflow.
+   401, 403 or outage. The initial manual recovery input was retired in favor
+   of automatic reconciliation on each new tag. `development` is push-only;
+   rerunning a previous run still uses the original workflow.
 
 ## What belongs where
 

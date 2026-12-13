@@ -37,7 +37,7 @@ Use the current contract below for new consumers.
 ## Consumer workflows: explicit graph, dynamic selection
 
 - Use three visible entrypoints: `development.yaml` (`development`) for branch
-  and tag pushes and explicit tag recovery; `release.yaml` (`release`) for
+  and tag pushes only (no manual inputs); `release.yaml` (`release`) for
   parameterless manual preparation on `main`; `maintenance.yaml` (`maintenance`)
   for schedules and manual maintenance on `main`. No PR event unless requested.
   A merge into `main` already generates a push. Allow direct pushes; protect
@@ -58,8 +58,8 @@ Use the current contract below for new consumers.
 - Plan from the complete push diff; skip unrelated jobs and independent Docker
   steps. Include transitive prerequisites. The planner and global checks needed
   to validate that plan are unconditional. See [selection](references/dynamic-matrices.md).
-- Only manual preparation writes release refs. Only tag qualification or an
-  explicitly authorized recovery may distribute artifacts and write GitHub
+- Only manual preparation writes release refs. Only a validated tag push
+  may distribute artifacts and write GitHub
   Releases. Scope credentials and write/OIDC permissions to the responsible job.
 - Preserve the artifact-first exception for the action catalog itself: published
   digests must exist before committing action metadata. Do not silently migrate

@@ -8,8 +8,34 @@ create `chore(release): version X.Y.Z` with a reason body when files change,
 then atomically push the commit and annotated tag with the scoped App. Check
 main and tag absence again before pushing. No bump is a successful no-op.
 Do not qualify products during manual preparation. `development.yaml` handles
-branch pushes, full tag qualification, publication and explicit recovery of an
-existing tag from main. `maintenance.yaml` is independent. No PR trigger by default.
+branch and tag pushes only. Reconcile missing packages automatically on a tag.
+`maintenance.yaml` is independent. No PR trigger by default.
+
+## Releasing an application, image and chart
+
+For one product, prefer one release decision and one GitHub Release per global
+tag. `release-prepare` records the affected component versions, Cargo or other
+manifests, chart `version` and `appVersion` as applicable, and notes before
+tagging. Do not equate an independent chart version with its app version.
+
+- `src` builds, tests and packages a binary. Transfer the exact tested bytes to
+  `container` and, for direct downloads, to the final `release` job. Only add
+  `src-publish` for a distinct distribution target such as a package registry.
+- `container` builds from the qualified binary, tests native variants and records
+  their identities. `container-publish` promotes that exact OCI set and returns
+  the verified registry index digest, not a local image ID.
+- If `chart` pins the final registry digest, it needs `container-publish` or a
+  verified reusable digest. Render, validate, package and test the chart with
+  that digest before `chart-publish` pushes the exact `.tgz` via Helm OCI.
+  Never mutate a tested package. On branches use an isolated candidate or
+  render fixture and do not require a production push.
+- If the chart is independent of the final registry digest, qualify it in
+  parallel where possible. One `publish` job can group independent transfers
+  with the same permissions. Use separate jobs for different gates or credentials.
+- `release` verifies all selected publications and reused references, then
+  creates or updates the single matching GitHub Release with notes, asset links,
+  binary downloads, checksums and available SBOMs. Reconcile partial deliveries
+  by immutable identity before retrying. Never rebuild inside a publisher.
 
 For independently versioned skills use per-directory git-cliff configuration,
 paths since the last global stable tag, and the maximum component bump for one
