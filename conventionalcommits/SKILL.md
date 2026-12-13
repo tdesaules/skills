@@ -73,6 +73,12 @@ rules. Cross-check staged paths, renames, deletions and any commit validator.
 If the diff does not establish a meaningful scope, ask for the affected
 component instead of inventing one. Never write the placeholder `(xxx)`.
 
+The scope names the owner of this change, not the jobs to run. Do not list
+downstream consumers just because they need testing. For example, a change
+only to the API handler is `feat(src)` even if CI tests its container too.
+Choose the type for the actual impact: `docs(helm)` can require packaging a
+shipped guide without becoming a `fix`. Never choose a scope to bypass CI.
+
 - If the component is `helm`, prefer `fix(helm): correct chart validation`
   over a generic scope like `files`. Use the project's infrastructure scopes
   for repository-only changes.
