@@ -11,6 +11,46 @@ Do not qualify products during manual preparation. `development.yaml` handles
 branch and tag pushes only. Reconcile missing packages automatically on a tag.
 `maintenance.yaml` is independent. No PR trigger by default.
 
+## Independent component versions
+
+For consumers delivering an application, an OCI image and a Helm chart, keep
+three independent SemVer histories. One parameterless `release-prepare`, one
+global Git tag and one GitHub Release can describe a mix of component versions.
+The global bump is the highest selected impact, not the highest version number.
+Never use the global tag as a fallback component version.
+
+| Component | Own version | Dependency selection |
+| --- | --- | --- |
+| `src` | Native manifest such as `Cargo.toml` | Publish an identifiable binary and checksum |
+| `container` | Dedicated metadata such as `container/VERSION` | Explicit app version and verified binary checksum; record them in provenance |
+| `chart` | `Chart.yaml` → `version` | `values.yaml` selects the image version and digest; quoted `appVersion` describes the app inside that selected image |
+
+Use the existing project layout. Compute each direct bump with git-cliff over
+that component's paths and dependencies since the previous global tag, using
+its own previous version and configuration. Separate **testing compatibility**
+from **adopting a dependency**. An upstream change may trigger integration
+tests without selecting new downstream releases.
+
+Keep downstream dependencies pinned until explicitly advanced in versioned
+inputs. For an intentional coordinated upgrade, resolve the requested versions
+in dependency order. A changed embedded binary or packaged image reference
+requires a new version of its owner (at least patch unless a larger impact
+applies). Never inherit the upstream bump level automatically. If only a base
+image changes, reuse the pinned binary. For a chart-only change reuse the
+selected image by digest. Reject missing or conflicting dependencies rather
+than silently taking the latest. Never overwrite an existing version.
+
+Example, starting at catalog `4.0.0`, app `1.2.0`, image `3.4.0`, chart `2.1.0`:
+
+| Successive release | Catalog | App | Image | Chart | Chart `appVersion` |
+| --- | --- | --- | --- | --- | --- |
+| Add app feature only | 4.1.0 | 1.3.0 | 3.4.0 | 2.1.0 | 1.2.0 |
+| Image adopts the new binary | 4.1.1 | 1.3.0 | 3.4.1 | 2.1.0 | 1.2.0 |
+| Chart adopts the new image | 4.1.2 | 1.3.0 | 3.4.1 | 2.1.1 | 1.3.0 |
+
+Record both the available versions and the actual dependency chain in the
+release inventory. The three latest versions need not be deployed together.
+
 ## Releasing an application, image and chart
 
 For one product, prefer one release decision and one GitHub Release per global
@@ -18,8 +58,8 @@ tag. `release-prepare` records the affected component versions, Cargo or other
 manifests, chart `version` and `appVersion` as applicable, and notes before
 tagging. Do not equate an independent chart version with its app version.
 
-- `src` builds, tests and packages a binary. Transfer the exact tested bytes to
-  `container` and, for direct downloads, to the final `release` job. Only add
+- `src` builds, tests and packages a binary. Transfer its exact tested bytes to
+  `container` only when selected by the image and, for direct downloads, to the final `release` job. Only add
   `src-publish` for a distinct distribution target such as a package registry.
 - `container` builds from the qualified binary, tests native variants and records
   their identities. `container-publish` promotes that exact OCI set and returns

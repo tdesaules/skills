@@ -106,6 +106,11 @@ Use the current contract below for new consumers.
 
 ## According to the delivered artifact
 
+Version the application, its OCI image and its Helm chart independently.
+Track which binary the image embeds and which image the chart deploys.
+An upstream release does not itself select a downstream upgrade. See
+[component versioning](references/release-publishing.md#independent-component-versions).
+
 Apply native archive, index, GHCR digest and catalog-wide version rules to catalog
 images. For a binary, package, bootable image or source-only project, qualify the
 actual deliverable on its supported platforms and use its release format. Do not
