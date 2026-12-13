@@ -68,7 +68,9 @@ Use the current contract below for new consumers.
   and Docker steps from the net `before` → `after` diff and actual dependencies.
   Never use the scope, type or run title alone to skip required work. A scope
   mismatch fails `check`; it must not redirect the plan. Run the planner and
-  global prerequisites unconditionally. See [selection](references/dynamic-matrices.md).
+  global prerequisites unconditionally. On main and tags, check all tracked
+  sources, run shared tests and lint all applicable files. Keep branch
+  component qualification selective. See [selection](references/dynamic-matrices.md).
 - Only manual preparation writes release refs. Only a validated tag push
   may distribute artifacts and write GitHub Releases. Scope credentials and
   write/OIDC permissions to the responsible job. Reconcile missing packages

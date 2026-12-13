@@ -27,7 +27,11 @@ Never use the global tag as a fallback component version.
 
 Keep one git-cliff configuration and one changelog per component, for example
 `src/cliff.toml`, `container/cliff.toml`, `chart/cliff.toml` and their sibling
-`CHANGELOG.md` files. Reserve the root `cliff.toml` for aggregate release notes.
+`CHANGELOG.md` files. Use the root `cliff.toml` for repository-only impact
+and aggregate notes. Take the maximum of repository and component impacts
+once per release. A root-only `fix(ci)` can advance the catalog with only
+its changelog staged. Never move a failed tag. Reconcile missing packages
+from their original version sources, traversing catalog-only tags as needed.
 Use actual component names and the repository's existing layout.
 
 Require `type(component): description` or `type(component)!: description`.
