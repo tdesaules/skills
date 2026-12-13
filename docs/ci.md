@@ -110,17 +110,35 @@ extra and incorrectly wired jobs. A component cannot be called `check`, `lint`,
 `publish` or `release`.
 
 A branch push selects affected directories and individual linter inputs. Changes
-to the shared validator, workflows or repository tests select all components.
+to the shared validator or workflows select all components. Test-only changes
+run the shared suites without forcing eleven archive builds. `check` executes
+the portable and repository unit suites, followed by isolated Git/git-cliff
+integration tests, once on relevant pushes and on tags. Its summary reports
+the revision, discovered and selected components, and publication count.
 The named job packages one skill, tests it against its original Git revision,
-and uploads a qualified archive and receipt. Only the `skill` job runs the
-portable validator suite. A failed selected job or missing receipt blocks delivery.
+and uploads a qualified archive and receipt. A failed selected job or missing
+receipt blocks delivery.
+
+## Reading the security reports
+
+`security-<name>` contains the raw Syft output, the enriched `sbom.spdx.json`
+and `summary.json` when available. Syft receives the skill name and version.
+The inventory step matches Git-qualified archive files to their SPDX checksums,
+records the archive digest, Git revision and declared license, and adds exact
+PEP 723 requirements as dependencies, not bundled packages.
+
+`scan.status: not_applicable` means the file inventory succeeded but no software
+dependency was identified. No `grype.json` is expected in that case. When
+dependencies are present, Grype produces the advisory report. An incomplete
+inventory or unsupported requirement is an error, never a clean scan.
+GitHub may still pull images for conditional steps before evaluating their `if`.
 
 ## Bootstrap and rollout
 
 Push `tdesaules/github-actions` first, preserving both the step and composite
 commits. A remote action cannot resolve an unpublished local commit. Then push
 `skills`. Check hosted logs before removing the old local actions and test
-fixtures. The workflow does not invoke them. New Docker steps use the catalog's
+fixtures. Only the regression tests import the legacy helpers. New Docker steps use the catalog's
 source Dockerfiles until both native variants are qualified and published.
 Repin the composites and then these workflows to pick up the verified digests.
 
