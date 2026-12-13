@@ -328,7 +328,7 @@ jobs:
       contents: write
       packages: read
     steps:
-      - uses: tdesaules/github-actions/composites/skills/release@298fa12f34dfb1e35c809e4899409b056b803303
+      - uses: tdesaules/github-actions/composites/skills/release@90f6f069a8fd85f24e21bd4ee28938cf555dd891
         with:
           components: ${{ needs.check.outputs.components }}
           publish: ${{ needs.check.outputs.publish }}

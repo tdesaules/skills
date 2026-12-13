@@ -28,7 +28,9 @@ changed or missing skill on a release tag.
    **Actions → release → Run workflow** on `main`. The first dispatch creates
    `1.0.0` for the catalog and every current skill. This is a real release.
 3. Inspect the new `development` run on the tag. Confirm the GitHub Release contains
-   a digest for every skill. GHCR visibility is independent of repository
+   the previous and current versions, change status and immutable references
+   for all active skills, plus any removals, relative to the previous stable
+   Git tag. A backfilled archive is not a new version. GHCR visibility is independent of repository
    visibility; configure package access for the intended consumers.
 4. For a transient failure, rerun the tag run. This uses the original workflow.
    If a workflow fix is required, the next versioned tag automatically backfills
@@ -48,8 +50,10 @@ requires all expected OCI references.
 For each new skill initialize `metadata.version` to `"0.1.0"`, copy
 [the template](../skill/references/collection-cliff.toml) to its `cliff.toml`
 and add `CHANGELOG.md` with `# Changelog` and `## Unreleased`. Do not bump
-versions manually. git-cliff groups commits by affected directory since the
-previous global tag. A multi-skill commit affects each directory it touches.
+versions manually. Each skill's git-cliff configuration selects changes in its
+directory since the previous global tag. Preparation checks each selected
+commit's scope against the directory, rejecting missing or mismatched scopes.
+The shared `skills` scope applies to the directories touched by a coupled change.
 
 | Highest change | Skill | Catalog |
 | --- | --- | --- |
