@@ -18,6 +18,17 @@ and diagnostics and continue. Missing signing credentials, a stale DB, a scanner
 outage or an invalid/missing signature must be visible without preventing release.
 Do not relabel unavailable or failed checks as clean, signed, or verified.
 
+## Coverage of portable skill archives
+
+Pass explicit source name and version to Syft and enable file metadata. Verify
+the packaged paths and hashes against the qualified archive; record the source
+revision, license, archive checksum and declared dependencies. Distinguish
+declared Python requirements from bundled software. A valid file-only inventory
+with no identified dependency may skip Grype with `not_applicable` and a reason.
+Do not treat missing files, unresolvable requirements or tool errors as evidence
+that a scan is unnecessary. Scan actionable packages and retain the actual
+outcome. This exception does not disable image or maintenance scans.
+
 ## Step-level implementation
 
 1. Keep security operations in dedicated named steps, with bounded timeouts and
@@ -28,7 +39,7 @@ Do not relabel unavailable or failed checks as clean, signed, or verified.
    `conclusion` may be success after continue-on-error and is not security evidence.
    Do not hide failures with an unreported `|| true`.
 3. Generate a per-component/platform summary with tool, operation, subject digest,
-   status (`clean`, `findings`, `error`, `not_run`), severity counts when known,
+   status (`clean`, `findings`, `error`, `not_run`, `not_applicable`), severity counts when known,
    error/reason, and report paths. For signing, use `signed`/`verified` only when
    observed; otherwise record `error`/`not_run`. Never fabricate a missing report.
 4. Attempt diagnostic upload even after a security failure; isolate security-report
