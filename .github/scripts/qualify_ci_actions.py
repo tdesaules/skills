@@ -64,7 +64,7 @@ def broken_fixture(name, destination, files):
     elif name == "lint-markdown":
         (destination / "ci-negative.md").write_text("# Invalid layout\n\nTrailing space \n", encoding="utf-8")
     elif name == "lint-workflow":
-        (destination / ".github/workflows/main.yml").write_text("name: invalid\non: push\njobs: {}\n", encoding="utf-8")
+        (destination / ".github/workflows/development.yaml").write_text("name: invalid\non: push\njobs: {}\n", encoding="utf-8")
     elif name == "test-python":
         (destination / "tests/unit/test_ci_negative.py").write_text(
             "import unittest\nclass Negative(unittest.TestCase):\n"

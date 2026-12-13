@@ -18,6 +18,9 @@ release process, even where it differs from the shared action catalog.
 - For a change, examine the existing procedures and companion references and
   add a regression case for behavior changes. For removal, delete the entire
   skill, update the inventory and repair references from remaining skills.
+- Register each skill as an explicit job named after the folder in
+  `.github/workflows/development.yaml`. Check the selection key, name, source,
+  version and both downstream needs/result gates. Remove these on retirement.
 - Read `skill/SKILL.md` for authoring rules. Keep skills agent-neutral;
   `compatibility` names actual runtime requirements, not OpenCode. Fixed headings
   and frontmatter Examples blocks are not required.
@@ -86,17 +89,18 @@ uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --w
 
 - This repository pilots the tag-first contract in docs/ci.md. Branches check,
   lint, build and test. Manual release prepares one commit/tag. Tag pushes
-  and explicit recovery of an existing tag via `main` publish versioned skill
+  and explicit recovery of an existing tag via `development` publish versioned skill
   archives via ORAS and the global GitHub Release.
   Run integration tests with Git and git-cliff 2.14.2 on PATH:
   `uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration`.
-- `.github/actions/*/Dockerfile` symlinks select their Containerfile for native
-  source-action bootstrap. Do not replace them with host/composite scripts.
+- Each job uses exactly one pinned `tdesaules/github-actions/composites/` action.
+  Implement its operations under `steps/` in the catalog. No local CI scripts.
+  Retain legacy fixtures until hosted qualification of the replacement.
 - Keep repository-only CI helpers under `.github/scripts/`; skill-bundled scripts
   stay in their own `<skill>/scripts/` directory.
 - Portable skill archives are qualified once on AMD64. Separately, when publishing
   the CI tool images themselves, `.github/scripts/qualify_ci_actions.py --output <external-directory>`
-  qualifies native images. Those images require both platforms and real GHCR digests.
+  qualifies the legacy local images. Those images require both platforms and real GHCR digests.
 
 ## Git
 

@@ -91,7 +91,8 @@ and [CI and release procedure](docs/ci.md).
    Skills live at `<name>/SKILL.md`; keep their references, scripts and evals
    inside that directory. Repository CI tools live under `.github/scripts/`.
 2. For a new skill, follow the [collection checklist](skill/SKILL.md#publishing-in-tdesaulesskills-only)
-   and update the table above. Leave subsequent versions to automation.
+   and update the table above. Register its explicit job and both downstream
+   gates in `development.yaml`. Leave subsequent versions to automation.
 3. Use `type(scope): description` and explain why in the body. For example,
    `fix(helm): handle empty values` or `docs(readme): clarify installation`.
    Use the skill directory as scope. **Changed paths select releases**, so

@@ -5,10 +5,10 @@ that of the Docker action catalog described in the `github-actions` skill.
 
 | Workflow | Event | Work |
 | --- | --- | --- |
-| `main` | Branch push, including a merge on `main` | Check, lint, build and test the collection; no publication |
+| `development` | Branch push, including a merge on `main` | Check, lint and qualify affected skills; no publication |
 | `release` | Manual dispatch on `main`, no inputs | Prepare one version commit and one annotated tag, or report no changes |
-| `main` | Tag push | Qualify the tagged checkout, publish changed or missing archives, then publish the GitHub Release |
-| `main` | Manual dispatch on `main` with `tag` | Recover an existing release using the current workflow and the original sources |
+| `development` | Tag push | Qualify the tagged checkout, publish changed or missing archives, then publish the GitHub Release |
+| `development` | Manual dispatch on `main` with `tag` | Recover an existing release using the current workflow and the original sources |
 | `maintenance` | Monday 03:00 UTC or manual on `main` | Source SBOM/Grype scan, Renovate and external link checks |
 
 There is no pull request trigger. The release App's generated branch commit
@@ -28,11 +28,11 @@ changed or missing skill on a release tag or recovery.
 2. Push the workflows and changes to `main` and check the branch run. Run
    **Actions → release → Run workflow** on `main`. The first dispatch creates
    `1.0.0` for the catalog and every current skill. This is a real release.
-3. Inspect the new `main` run on the tag. Confirm the GitHub Release contains
+3. Inspect the new `development` run on the tag. Confirm the GitHub Release contains
    a digest for every skill. GHCR visibility is independent of repository
    visibility; configure package access for the intended consumers.
 4. For a transient failure retry the tag run. To use a workflow fix, choose
-   **Actions → main → Run workflow**, select branch `main`, and enter the
+   **Actions → development → Run workflow**, select branch `main`, and enter the
    existing tag (for example `1.1.0`). This publishes the selected version
    without creating another commit or tag. Do not dispatch `release` for recovery.
 
@@ -96,13 +96,30 @@ oras manifest fetch ghcr.io/tdesaules/skills/helm:1.0.0 |
 This checks the declared packaging convention, not authenticity. Compare the
 downloaded archive's SHA-256 with the layer digest from the pinned manifest.
 
-## Bootstrap
+## Explicit component jobs
 
-The five existing [source actions](../.github/actions/README.md) remain in use.
-The shared catalog supplies ORAS, Cosign, Syft, Grype, Renovate and link actions.
-Repository-specific versioning, archive checks and release API calls temporarily
-use named Alpine Docker steps with repository scripts. Replace these bridges
-when dedicated catalog actions are published and qualified on hosted runners.
+Each consumer job calls exactly one remote composite. The planner discovers
+`*/SKILL.md` but the graph is static: add a matching job in `development.yaml`
+when adding a skill. Set its literal name, source, version and condition, and
+add its `needs` entry and selected-or-skipped gate to both `publish` and
+`release`. Remove all of them when retiring a skill. `check` rejects missing,
+extra and incorrectly wired jobs. A component cannot be called `check`, `lint`,
+`publish` or `release`.
+
+A branch push selects affected directories and individual linter inputs. Changes
+to the shared validator, workflows or repository tests select all components.
+The named job packages one skill, tests it against its original Git revision,
+and uploads a qualified archive and receipt. Only the `skill` job runs the
+portable validator suite. A failed selected job or missing receipt blocks delivery.
+
+## Bootstrap and rollout
+
+Push `tdesaules/github-actions` first, preserving both the step and composite
+commits. A remote action cannot resolve an unpublished local commit. Then push
+`skills`. Check hosted logs before removing the old local actions and test
+fixtures. The workflow does not invoke them. New Docker steps use the catalog's
+source Dockerfiles until both native variants are qualified and published.
+Repin the composites and then these workflows to pick up the verified digests.
 
 ## Checks and limits
 
@@ -114,10 +131,9 @@ Renovate uses `deps` for repository dependencies. The checker verifies the
 subject and breaking footer syntax; reviewers assess the rationale in the body.
 
 - Existing skill validator checks frontmatter and internal Markdown links.
-- `check` validates release metadata, changelog headings and TOML before lint
-  and build. Each skill's `[git]` policy must match the release template;
+- The repository validator checks release metadata, changelog headings and TOML. Each skill's `[git]` policy must match the release template;
   `[changelog]` formatting can vary independently.
-- `.github/scripts/check_repository.py` checks eval IDs, required strings, boolean trigger
+- The local `.github/scripts/check_repository.py` checks eval IDs, required strings, boolean trigger
   labels, duplicate JSON keys, fixture paths, skill-name matching and orphan evals.
   It parses Markdown links/reference links/images across skills, docs, root Markdown
   and action docs, checking local file/directory paths and repository escapes.
