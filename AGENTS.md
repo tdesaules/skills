@@ -20,7 +20,8 @@ release process, even where it differs from the shared action catalog.
   skill, update the inventory and repair references from remaining skills.
 - Register each skill as an explicit job named after the folder in
   `.github/workflows/development.yaml`. Check the selection key, name, source,
-  version and both downstream needs/result gates. Remove these on retirement.
+  version, compact `run-name` scope and both downstream needs/result gates.
+  Remove these on retirement.
 - Read `skill/SKILL.md` for authoring rules. Keep skills agent-neutral;
   `compatibility` names actual runtime requirements, not OpenCode. Fixed headings
   and frontmatter Examples blocks are not required.

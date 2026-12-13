@@ -44,6 +44,7 @@ class ConsumerWorkflows(unittest.TestCase):
                         self.assertIn("/composites/skills/release-prepare@", step["uses"])
                     self.assertRegex(step["uses"], r"^tdesaules/github-actions/composites/[a-z0-9/-]+@[0-9a-f]{40}$")
                     if name in names:
+                        self.assertIn(f"'({name})'", spec["run-name"])
                         self.assertNotIn("strategy", job)
                         self.assertIn("/composites/skills/qualify@", step["uses"])
                         self.assertEqual(step["with"]["name"], name)

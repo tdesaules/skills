@@ -1,5 +1,44 @@
 name: development
-run-name: (${{ github.ref_type }}/${{ github.ref_name }}) ${{ github.event.head_commit.message }}
+# run-name is evaluated before jobs; only emit literal labels, never the full Git message.
+run-name: >-
+  (${{ github.ref_type }}/${{ github.ref_name }}) :
+  ${{ github.ref_type == 'tag' && 'chore(release)' ||
+      startsWith(github.event.head_commit.message, 'Merge ') && 'merge' ||
+      format('{0}{1}',
+        startsWith(github.event.head_commit.message, 'feat(') && 'feat' ||
+        startsWith(github.event.head_commit.message, 'fix(') && 'fix' ||
+        startsWith(github.event.head_commit.message, 'perf(') && 'perf' ||
+        startsWith(github.event.head_commit.message, 'build(') && 'build' ||
+        startsWith(github.event.head_commit.message, 'chore(') && 'chore' ||
+        startsWith(github.event.head_commit.message, 'ci(') && 'ci' ||
+        startsWith(github.event.head_commit.message, 'docs(') && 'docs' ||
+        startsWith(github.event.head_commit.message, 'refactor(') && 'refactor' ||
+        startsWith(github.event.head_commit.message, 'revert(') && 'revert' ||
+        startsWith(github.event.head_commit.message, 'style(') && 'style' ||
+        startsWith(github.event.head_commit.message, 'test(') && 'test' ||
+        'push',
+        (contains(github.event.head_commit.message, '(chezmoi): ') || contains(github.event.head_commit.message, '(chezmoi)!: ')) && '(chezmoi)' ||
+        (contains(github.event.head_commit.message, '(commit): ') || contains(github.event.head_commit.message, '(commit)!: ')) && '(commit)' ||
+        (contains(github.event.head_commit.message, '(container): ') || contains(github.event.head_commit.message, '(container)!: ')) && '(container)' ||
+        (contains(github.event.head_commit.message, '(conventionalcommits): ') || contains(github.event.head_commit.message, '(conventionalcommits)!: ')) && '(conventionalcommits)' ||
+        (contains(github.event.head_commit.message, '(devenv): ') || contains(github.event.head_commit.message, '(devenv)!: ')) && '(devenv)' ||
+        (contains(github.event.head_commit.message, '(github-actions): ') || contains(github.event.head_commit.message, '(github-actions)!: ')) && '(github-actions)' ||
+        (contains(github.event.head_commit.message, '(helm): ') || contains(github.event.head_commit.message, '(helm)!: ')) && '(helm)' ||
+        (contains(github.event.head_commit.message, '(pantavisor): ') || contains(github.event.head_commit.message, '(pantavisor)!: ')) && '(pantavisor)' ||
+        (contains(github.event.head_commit.message, '(skill): ') || contains(github.event.head_commit.message, '(skill)!: ')) && '(skill)' ||
+        (contains(github.event.head_commit.message, '(sortie): ') || contains(github.event.head_commit.message, '(sortie)!: ')) && '(sortie)' ||
+        (contains(github.event.head_commit.message, '(vllm): ') || contains(github.event.head_commit.message, '(vllm)!: ')) && '(vllm)' ||
+        (contains(github.event.head_commit.message, '(skills): ') || contains(github.event.head_commit.message, '(skills)!: ')) && '(skills)' ||
+        (contains(github.event.head_commit.message, '(actions): ') || contains(github.event.head_commit.message, '(actions)!: ')) && '(actions)' ||
+        (contains(github.event.head_commit.message, '(agents): ') || contains(github.event.head_commit.message, '(agents)!: ')) && '(agents)' ||
+        (contains(github.event.head_commit.message, '(ci): ') || contains(github.event.head_commit.message, '(ci)!: ')) && '(ci)' ||
+        (contains(github.event.head_commit.message, '(deps): ') || contains(github.event.head_commit.message, '(deps)!: ')) && '(deps)' ||
+        (contains(github.event.head_commit.message, '(docs): ') || contains(github.event.head_commit.message, '(docs)!: ')) && '(docs)' ||
+        (contains(github.event.head_commit.message, '(readme): ') || contains(github.event.head_commit.message, '(readme)!: ')) && '(readme)' ||
+        (contains(github.event.head_commit.message, '(release): ') || contains(github.event.head_commit.message, '(release)!: ')) && '(release)' ||
+        (contains(github.event.head_commit.message, '(repo): ') || contains(github.event.head_commit.message, '(repo)!: ')) && '(repo)' ||
+        (contains(github.event.head_commit.message, '(tests): ') || contains(github.event.head_commit.message, '(tests)!: ')) && '(tests)' ||
+        '') }}
 
 on:
   push:
