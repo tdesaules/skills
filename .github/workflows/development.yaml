@@ -45,7 +45,7 @@ jobs:
       reused: ${{ steps.plan.outputs.reused }}
     steps:
       - id: plan
-        uses: tdesaules/github-actions/composites/skills/check@1e97ed22e32f86ad34a2d910b059a5b189077b41
+        uses: tdesaules/github-actions/composites/skills/check@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           before: ${{ github.event.before }}
           recovery-tag: ${{ inputs.tag }}
@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/lint@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/lint@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           target: ${{ needs.check.outputs.target }}
           lint: ${{ needs.check.outputs.lint }}
@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: chezmoi
           source: ${{ fromJSON(needs.check.outputs.sources)['chezmoi'] }}
@@ -88,7 +88,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: commit
           source: ${{ fromJSON(needs.check.outputs.sources)['commit'] }}
@@ -104,7 +104,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: container
           source: ${{ fromJSON(needs.check.outputs.sources)['container'] }}
@@ -120,7 +120,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: conventionalcommits
           source: ${{ fromJSON(needs.check.outputs.sources)['conventionalcommits'] }}
@@ -136,7 +136,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: devenv
           source: ${{ fromJSON(needs.check.outputs.sources)['devenv'] }}
@@ -152,7 +152,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: github-actions
           source: ${{ fromJSON(needs.check.outputs.sources)['github-actions'] }}
@@ -168,7 +168,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: helm
           source: ${{ fromJSON(needs.check.outputs.sources)['helm'] }}
@@ -184,7 +184,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: pantavisor
           source: ${{ fromJSON(needs.check.outputs.sources)['pantavisor'] }}
@@ -200,7 +200,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: skill
           source: ${{ fromJSON(needs.check.outputs.sources)['skill'] }}
@@ -216,7 +216,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: sortie
           source: ${{ fromJSON(needs.check.outputs.sources)['sortie'] }}
@@ -232,7 +232,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/skills/qualify@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/qualify@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: vllm
           source: ${{ fromJSON(needs.check.outputs.sources)['vllm'] }}
@@ -284,7 +284,7 @@ jobs:
       group: skills-oci-${{ matrix.name }}-${{ matrix.version }}
       cancel-in-progress: false
     steps:
-      - uses: tdesaules/github-actions/composites/skills/publish@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/publish@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           name: ${{ matrix.name }}
           source: ${{ matrix.source }}
@@ -335,7 +335,7 @@ jobs:
       contents: write
       packages: read
     steps:
-      - uses: tdesaules/github-actions/composites/skills/release@1e97ed22e32f86ad34a2d910b059a5b189077b41
+      - uses: tdesaules/github-actions/composites/skills/release@298fa12f34dfb1e35c809e4899409b056b803303
         with:
           components: ${{ needs.check.outputs.components }}
           publish: ${{ needs.check.outputs.publish }}
