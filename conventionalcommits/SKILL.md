@@ -100,6 +100,9 @@ shipped guide without becoming a `fix`. Never choose a scope to bypass CI.
   `docs`, `readme`, `release`, `repo` or `tests`. Examples: `ci(actions): ...`,
   `docs(readme): ...`, `docs(agents): ...`. Reserve `chore(release): version X.Y.Z`
   for release automation. Check the actual rules in other repositories.
+  A repair to broken CI is `fix(ci)` (catalog patch only); routine workflow
+  configuration is `ci(actions)` (no bump). Repository-only `feat` and breaking
+  changes contribute minor and major impact respectively to the catalog alone.
 - In a project with independently versioned `src`, `container` and `chart`,
   use `feat(src): ...`, `fix(container): ...` or `fix(chart): ...` according
   to the component's own impact. Split independent edits. A new API feature
