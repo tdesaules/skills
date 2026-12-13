@@ -7,6 +7,26 @@ publication fan-out justify a matrix. Explicit jobs let `container` depend on
 
 ## Consumer selection
 
+Keep three decisions separate:
+
+| Decision | Evidence | Result |
+| --- | --- | --- |
+| Commit validation | Each incoming non-merge commit's declared scope and its own paths | Accept or fail `check`, even if a later commit undoes the change |
+| Branch execution | Net push diff, relevant configuration, affected dependants and prerequisites | Select explicit jobs and individual steps |
+| Versioning | Validated component history since the previous stable tag, type and breaking markers | Apply the highest applicable bump per component |
+
+For example, `fix(helm)` followed by `docs(readme)` still selects Helm if its
+files differ at the end of the push. If an intervening commit fully restored
+Helm, validate all three messages but do not build Helm solely because its
+scope appeared. A `docs(helm)` edit to a shipped reference can require archive
+qualification without a version bump. A shared validator edit can require
+testing every skill without changing every version.
+
+Explain each selection with the changed input or dependency that requires it.
+Report declared scopes separately from the computed plan. Never intersect
+the affected component set with the list of scopes. If dependency resolution
+is uncertain, select conservatively and explain why.
+
 Use the [consumer contract](job-contract.md) for event and output names.
 For a branch push compute the net file diff from `before` to `after`; validate
 all incoming non-merge commit subjects independently of that net diff. A

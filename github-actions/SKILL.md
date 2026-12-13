@@ -64,9 +64,11 @@ Use the current contract below for new consumers.
 - Use `ubuntu-26.04` by default, `ubuntu-26.04-arm` for native ARM64 work.
   Never duplicate portable validation by architecture. Reserve matrices for
   justified variants or publication fan-out, not component identities.
-- Plan from the complete push diff; skip unrelated jobs and independent Docker
-  steps. Include transitive prerequisites. The planner and global checks needed
-  to validate that plan are unconditional. See [selection](references/dynamic-matrices.md).
+- Validate each commit's scope against its own paths. On branches, select jobs
+  and Docker steps from the net `before` → `after` diff and actual dependencies.
+  Never use the scope, type or run title alone to skip required work. A scope
+  mismatch fails `check`; it must not redirect the plan. Run the planner and
+  global prerequisites unconditionally. See [selection](references/dynamic-matrices.md).
 - Only manual preparation writes release refs. Only a validated tag push
   may distribute artifacts and write GitHub Releases. Scope credentials and
   write/OIDC permissions to the responsible job. Reconcile missing packages
