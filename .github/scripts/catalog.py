@@ -79,7 +79,10 @@ def selection(tag, revision="HEAD"):
         if (name not in old and v != FIRST) or (name in old and numbers(v) <= numbers(old[name])):
             raise ValueError(f"Invalid release version for {name}")
     if not changed and not old.keys() - current.keys():
-        raise ValueError("Release has no component changes")
+        parent = f"{revision}^"
+        if (not base or git("diff", "--name-only", parent, revision, "--") != "CHANGELOG.md"
+                or git("rev-parse", parent) == git("rev-parse", f"refs/tags/{base}^{{commit}}")):
+            raise ValueError("Expected changelog-only preparation after repository changes")
     return changed
 
 

@@ -9,6 +9,7 @@ import re
 import subprocess
 
 from catalog import FIRST, INITIAL, git, numbers, previous, subject, version, versions
+from check_commits import REPOSITORY
 
 
 def bump(value, level):
@@ -34,12 +35,28 @@ def changelog(directory, value, body):
     return path
 
 
+def entries(config, *args):
+    context = json.loads(cliff(config, "--context", *args))
+    return [c for release in context for c in release["commits"] if not c["merge_commit"]]
+
+
+def impact(c):
+    return 3 if c["breaking"] else 2 if c["group"] == "Added" else 1
+
+
 def prepare():
     base = previous("HEAD")
     old = versions(base)
     current = versions("HEAD")
     changes = []
     files = []
+    if base:
+        for c in entries("cliff.toml", f"{base}..HEAD"):
+            if c["scope"] not in REPOSITORY:
+                continue
+            kind = {"Fixed": "fix", "Added": "feat", "Changed": "change"}[c["group"]]
+            prefix = "**Breaking:** " if c["breaking"] else ""
+            changes.append((impact(c), f"{kind}: **{c['scope']}** — {prefix}{c['message']}"))
     for name, value in sorted(current.items()):
         directory = Path(name)
         config = directory / "cliff.toml"
@@ -50,12 +67,12 @@ def prepare():
             notes = cliff(config, "HEAD..HEAD", "--with-commit", f"feat: introduce {name}")
         else:
             args = ["--include-path", f"{name}/**", f"{base}..HEAD"]
-            context = json.loads(cliff(config, "--context", *args))
-            entries = [c for release in context for c in release["commits"]]
-            if not entries:
+            commits = entries(config, *args)
+            if not commits:
                 continue
-            level = max(3 if c["breaking"] else 2 if c["group"] == "Added" else 1
-                        for c in entries)
+            if any(c["scope"] not in (name, "skills") for c in commits):
+                raise ValueError(f"Scope does not match {name}")
+            level = max(map(impact, commits))
             target = bump(value, level)
             notes = cliff(config, *args)
         source = directory / "SKILL.md"
@@ -70,7 +87,7 @@ def prepare():
     for name in sorted(old.keys() - current.keys()):
         changes.append((3, f"remove: **{name}** (previously {old[name]})"))
     if not changes:
-        print("No releasable skill changes.")
+        print("No releasable changes.")
         return None
     tag = bump(base, max(level for level, _ in changes)) if base else FIRST
     args = [arg for _, msg in changes for arg in ("--with-commit", msg)]

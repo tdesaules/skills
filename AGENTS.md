@@ -59,7 +59,9 @@ Scopes are mandatory here. Inspect the staged paths before committing.
 | Add / remove | First release 1.0.0 / removed | Minor / major |
 | Other non-breaking changes alone | No bump | No bump |
 
-The largest impact wins. Describe real behavior; do not force a release by
+Repository-only commits apply the same impact to the catalog alone. Take the
+maximum across repository and skill impacts. A `fix(ci)` can therefore ship
+without changing a skill version. Describe real behavior; do not force a release by
 misclassifying an edit. For example `docs(helm)` alone will not republish Helm.
 
 ## Verification

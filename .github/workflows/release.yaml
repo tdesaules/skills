@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-      - uses: tdesaules/github-actions/composites/skills/release-prepare@f4062e537282afa65a006eb5f43dacfa8b73de51
+      - uses: tdesaules/github-actions/composites/skills/release-prepare@af201c2545b25d54ce973826c5ac5f1e3e139349
         with:
           app-id: ${{ vars.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}

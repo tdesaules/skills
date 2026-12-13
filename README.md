@@ -77,7 +77,9 @@ Each skill has its own `metadata.version`, `cliff.toml` and `CHANGELOG.md`.
 A maintainer runs **release** on `main` without parameters. The workflow records
 versions and changelogs in one commit and tags the entire catalog. The tag run
 checks the collection, publishes changed skills via ORAS and creates one GitHub
-Release. No combined OCI archive is published.
+Release. Repository-only fixes can advance the catalog without changing any
+skill version. Missing packages are rebuilt from their original release sources.
+No combined OCI archive is published.
 
 A fix to Helm can move Helm from `1.2.0` to `1.2.1` and the catalog from `2.3.4`
 to `2.3.5` without changing other skills. The largest change wins: patch for

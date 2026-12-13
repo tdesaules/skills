@@ -83,6 +83,31 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(self.release(), "2.0.0")
         self.assertIn("migrate to flags", Path("beta/CHANGELOG.md").read_text())
 
+    def test_repository_only_and_mixed_releases(self):
+        original = git("rev-parse", "HEAD")
+        Path("pipeline").write_text("configuration")
+        self.commit("ci(actions): configure checks")
+        self.assertIsNone(self.release())
+        Path("pipeline").write_text("repair")
+        self.commit("fix(ci): repair lint")
+        self.assertEqual(self.release(), "1.0.1")
+        self.assertEqual(git("diff", "--name-only", "HEAD^", "HEAD"), "CHANGELOG.md")
+        self.assertIn("**ci** — repair lint", Path("CHANGELOG.md").read_text())
+        self.assertEqual(selection("1.0.1"), {})
+        self.assertIsNone(self.release())
+        with patch.object(publication_plan, "manifest", return_value=None):
+            self.assertEqual(publication_plan.plan("1.0.1")["sources"], dict.fromkeys(("alpha", "beta"), original))
+        Path("pipeline").write_text("option")
+        self.commit("feat(repo): add option")
+        Path("alpha/tool").write_text("repair")
+        self.commit("fix(alpha): repair tool")
+        self.assertEqual(self.release(), "1.1.0")
+        self.assertEqual(selection("1.1.0"), {"alpha": "1.0.1"})
+        Path("pipeline").write_text("replacement")
+        self.commit("refactor(actions): replace option\n\nBREAKING CHANGE: use new option")
+        self.assertEqual(self.release(), "2.0.0")
+        self.assertEqual(selection("2.0.0"), {})
+
     def test_archive_and_deletion_only(self):
         path = Path("archive.tar.gz")
         build(path, "alpha")

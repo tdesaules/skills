@@ -64,6 +64,13 @@ The shared `skills` scope applies to the directories touched by a coupled change
 | Removed skill | Removed | Major |
 | Other changes alone | No bump | No bump |
 
+Apply the same impact rules to repository-only scopes using the root
+`cliff.toml`. The catalog takes the maximum of that impact and the skill
+changes. For example, `fix(ci)` alone creates a patch with only the root
+changelog staged; `ci(actions)` alone creates no tag. After a failed tag,
+keep it immutable and release the fix normally. Recover missing packages
+from the tags that introduced their versions, even across catalog-only tags.
+
 The highest level wins once per skill and once across the catalog. Changes
 without a bump ship with the next version of that skill. The root `cliff.toml`
 renders the aggregate notes. Preparation records versions and notes in one commit
@@ -109,7 +116,9 @@ add its `needs` entry and selected-or-skipped gate to both `publish` and
 extra and incorrectly wired jobs. A component cannot be called `check`, `lint`,
 `publish` or `release`.
 
-A branch push selects affected directories and individual linter inputs. Changes
+Branch pushes select affected skill directories. On `main` and tags, check
+all tracked sources, run the shared suites and lint all applicable files.
+Other branches select source checks and linter inputs from the diff. Changes
 to the shared validator or workflows select all components. Test-only changes
 run the shared suites without forcing eleven archive builds. `check` executes
 the portable and repository unit suites, followed by isolated Git/git-cliff
