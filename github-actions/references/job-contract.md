@@ -12,7 +12,11 @@
 Reject other manual refs explicitly. Prevent duplicate branch qualification
 only for the App-generated release commit on main, never by adding a skip-CI
 marker to the tagged commit. A skipped branch run can remain visible. Show
-`(branch/main)` or `(tag/1.2.3)` before the commit message. Disable cancellation
+compact titles such as `(branch/main) : docs(github-actions)` or
+`(tag/1.2.3) : chore(release)`. Never render the full commit body. GitHub
+evaluates `run-name` before jobs, so use known labels and a short fallback.
+Keep this display-only hint independent of validated scope and release routing.
+Disable cancellation
 for publications, serialize writes, and guard against main advancing.
 
 ## Planning
