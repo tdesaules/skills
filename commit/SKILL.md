@@ -56,7 +56,10 @@ instead of silently skipping it. Install both skills together.
 4. Follow the loaded conventionalcommits skill. Draft a concise imperative subject
    and **always include a body explaining why** the change is needed, not a narration
    of changed lines. Do not invent rationale; resolve missing consequential intent.
-5. Run the relevant checks. Re-read `git diff --cached` and its scope before committing.
+5. Select checks from staged inputs, affected dependants and required prerequisites.
+   Never narrow them to the proposed scope or skip packaging solely for `docs`.
+   Check each staged unit independently, even if a later commit will undo it.
+   Re-read `git diff --cached` before committing.
    Verify that the proposed scope matches the staged components, including
    deleted and renamed paths. Stop on empty groups, credentials or check failures. Do not
    bypass hooks. If a hook modifies files, inspect and stage only intended fixes.
