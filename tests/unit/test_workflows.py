@@ -12,6 +12,18 @@ WORKFLOWS = ROOT / ".github/workflows"
 
 
 class ConsumerWorkflows(unittest.TestCase):
+    def test_release_routing(self):
+        development = yaml.load((WORKFLOWS / "development.yaml").read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(development["on"], {"push": {"branches": ["**"], "tags": ["**"]}})
+        self.assertNotIn("recovery-tag", development["jobs"]["check"]["steps"][0]["with"])
+        for job in ("publish", "release"):
+            gate = development["jobs"][job]["if"]
+            self.assertIn("github.ref_type == 'tag'", gate)
+            self.assertIn("needs.check.outputs.tag == github.ref_name", gate)
+            self.assertNotIn("workflow_dispatch", gate)
+        release = yaml.load((WORKFLOWS / "release.yaml").read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(release["on"], {"workflow_dispatch": ""})
+
     def test_explicit_jobs_and_catalog_pins(self):
         names = {path.parent.name for path in ROOT.glob("*/SKILL.md")}
         expected = {

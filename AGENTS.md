@@ -88,9 +88,9 @@ uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --w
 ## CI infrastructure
 
 - This repository pilots the tag-first contract in docs/ci.md. Branches check,
-  lint, build and test. Manual release prepares one commit/tag. Tag pushes
-  and explicit recovery of an existing tag via `development` publish versioned skill
-  archives via ORAS and the global GitHub Release.
+  lint, build and test. Manual release prepares one commit/tag. `development`
+  is push-only. Only tag pushes publish versioned skill archives via ORAS and
+  the global GitHub Release, automatically backfilling missing packages.
   Run integration tests with Git and git-cliff 2.14.2 on PATH:
   `uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration`.
 - Each job uses exactly one pinned `tdesaules/github-actions/composites/` action.
