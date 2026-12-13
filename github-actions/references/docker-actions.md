@@ -8,7 +8,7 @@ allowed only within the stated exception or an explicitly different repository c
 ## Layout and image
 
 Co-locate `action.yml`, `Containerfile`, a fixed-operation Go executable, README,
-and tests. Put linters under `lint/<linter>/`. Shared implementation packages are
+and tests. Put linters under `steps/lint/<linter>/`. Shared implementation packages are
 allowed, but each public action owns its executable/image; do not expose an
 arbitrary command or operation selector. CLI flags override explicitly forwarded
 INPUT_* values, then documented defaults.
@@ -43,7 +43,7 @@ runs:
 Resolve placeholders before use. `image: Dockerfile` is valid GitHub syntax but
 builds on invocation; released catalog actions use prebuilt, qualified digest
 references, published before use. Git references such as
-`uses: tdesaules/github-actions/lint/hadolint@1.2.0` version the interface; `runs.image`
+`uses: tdesaules/github-actions/steps/lint/hadolint@1.2.0` version the interface; `runs.image`
 selects the runtime. A full commit SHA pins the action source more strongly than a tag.
 
 ## Interface and qualification

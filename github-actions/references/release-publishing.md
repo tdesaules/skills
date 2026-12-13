@@ -2,20 +2,26 @@
 
 ## Establish policy
 
-Apply the repository contract from SKILL.md: main.yml for branch-push CI,
-release.yml for tag pushes and main-only manual preparation, and maintenance.yml
-for schedules and main-only manual maintenance; no PR trigger unless requested.
-Keep the complete qualification chain inside release execution. Publish catalog images to
-ghcr.io/tdesaules/github-actions/<image>. Use global catalog SemVer tags without a
-v prefix for Git/GitHub Releases; no catalog SemVer/latest aliases for images.
-Validate SemVer separately from tag globs. These are user conventions, not platform
-requirements; preserve explicit user/repository overrides.
+For consumers, `release.yaml` runs `prepare-release` on main without inputs.
+Use git-cliff and the repository's rules, stage version files and changelogs,
+create `chore(release): version X.Y.Z` with a reason body when files change,
+then atomically push the commit and annotated tag with the scoped App. Check
+main and tag absence again before pushing. No bump is a successful no-op.
+Do not qualify products during manual preparation. `development.yaml` handles
+branch pushes, full tag qualification, publication and explicit recovery of an
+existing tag from main. `maintenance.yaml` is independent. No PR trigger by default.
 
-Use the workflow contract linked from SKILL.md for event routing, needs, outputs
-and gates. Prepare mode builds changed images and qualifies the complete intended
-release set, including reused digests. Tag mode skips build, tests the complete
-published set, then verifies/publishes the GitHub Release. A no-bump preparation
-is an explicit successful no-op; maintenance routes only to its independent job.
+For independently versioned skills use per-directory git-cliff configuration,
+paths since the last global stable tag, and the maximum component bump for one
+catalog version. New skills first ship at 1.0.0 (minor catalog addition), removal
+is major. Keep existing versions unchanged without a releasable commit. Publish
+individual generic OCI archives via ORAS with immutable digest references in one
+GitHub Release, not an additional aggregate OCI package. Never assume a previous
+tag means its publications succeeded. See [job routing](job-contract.md).
+
+The Docker action catalog itself must publish and qualify its images before
+pinning digests in the tagged commit. This exception uses global no-v Git tags
+and no SemVer/latest aliases on catalog images. Keep tool versions distinct.
 
 ## Versioning and release notes
 
@@ -112,7 +118,7 @@ For a catalog whose metadata pins prebuilt action images:
 4. Update action digest references in a single writer; preserve unchanged digests.
    Check that all referenced images are accessible to intended consumers.
 5. Recheck main's captured revision and tag absence before committing digest/notes
-   updates. Create `chore(release): prepare X.Y.Z` with a why-body for the actual
+   updates. Create `chore(release): version X.Y.Z` with a why-body for the actual
    digest/notes/version changes, then create an annotated `X.Y.Z` tag pointing to
    that final commit. Atomically push the final commit and new tag in the authorized release
    flow. Serialize finalization and reject races without moving an existing release tag.

@@ -30,43 +30,34 @@ checks, not substitution with a bare base. If the companion is unavailable,
 preserve existing references and report the policy check as unresolved; workflow
 routing and syntax checks remain independently usable.
 
-## All repositories: visible workflow contract
+## Consumer workflows: explicit graph, dynamic selection
 
-- Default to exactly three files in `.github/workflows/`. Declare the named jobs
-  directly in each file so opening it explains the graph shown in GitHub Actions:
-  `main.yml` (name `main`) for branch pushes with
-  `check`, `lint`, `build`, `test`; `release.yml` (name `release`) for tag pushes
-  and manual preparation with `check`, `lint`, `build`, `test`, `release`;
-  `maintenance.yml` (name `maintenance`) for schedules/manual maintenance with
-  only `maintenance`. Detection and matrix outputs come from each chain's `check`;
-  keep construction and qualification separate and release qualification self-contained.
-- The Actions workflow list must show only `main`, `release`, `maintenance`.
-  An additional workflow file requires explicit case-by-case approval and evidence
-  that the hosted list still shows only those three. `workflow_call` alone does not
-  prove invisibility. Check the Actions UI after rollout; distinguish historical
-  entries from active files and report visibility as unverified until observed.
-  Prefer sharing step actions over hiding a phase graph behind a `pipeline` job.
-- Use `ubuntu-26.04` (AMD64) and `ubuntu-26.04-arm` (ARM64) for GitHub-hosted
-  Linux jobs, including generated matrices and templates. These are host labels,
-  independent of the container distribution.
-- Only `release.yml` publishes release artifacts, pushes release refs or creates
-  GitHub Releases. Grant publication credentials and write/OIDC permissions only
-  to the release job that needs them, not to a shared caller or development jobs.
-  A scoped Renovate App token for dependency changes is not a publication token.
-- Require manual preparation and manual maintenance on `main` via their respective
-  `workflow_dispatch` entrypoints. No `pull_request` trigger unless requested. Permit
-  direct pushes to `main`; force-push protection belongs to repository settings.
-- Development selects work from changes; release verifies the complete release
-  set rather than only the push diff; schedules run maintenance only. Route manual
-  maintenance separately so it cannot enter release preparation.
-- On a branch push, `check` plans from the full `before` → `after` diff, including
-  pushes integrating a PR. Invoke a Docker action only if files it handles or
-  depends on changed, or if selected work requires its result. Apply this to
-  each `uses:` step, not just its enclosing job. The planner itself must run to
-  determine the selection. See [change selection](references/dynamic-matrices.md).
-- Define and maintain all custom actions exclusively in `https://github.com/tdesaules/github-actions`,
-  even if only one project uses them. Consumer workflows reference them with
-  `uses: tdesaules/github-actions/<path>@<ref>`; never create or copy an action into a consumer repository.
+- Use three visible entrypoints: `development.yaml` (`development`) for branch
+  and tag pushes and explicit tag recovery; `release.yaml` (`release`) for
+  parameterless manual preparation on `main`; `maintenance.yaml` (`maintenance`)
+  for schedules and manual maintenance on `main`. No PR event unless requested.
+  A merge into `main` already generates a push. Allow direct pushes; protect
+  against force-pushes in repository settings. Check hosted visibility separately.
+- Declare one **explicit job ID per component**, even for identical components.
+  Each job has exactly one step calling a pinned catalog composite, even when
+  the composite has only one Docker step. Keep runners, permissions, timeouts,
+  event guards and `needs` local. Read [composite contracts](references/composite-actions.md).
+- Only `tdesaules/github-actions` owns custom actions. Put job contents under
+  `composites/` and fixed-operation Docker actions under `steps/`. No local CI
+  scripts, consumer actions, host commands or dynamic action dispatch by default.
+  Product scripts and tests remain with the product.
+- Use `ubuntu-26.04` by default, `ubuntu-26.04-arm` for native ARM64 work.
+  Never duplicate portable validation by architecture. Reserve matrices for
+  justified variants or publication fan-out, not component identities.
+- Plan from the complete push diff; skip unrelated jobs and independent Docker
+  steps. Include transitive prerequisites. The planner and global checks needed
+  to validate that plan are unconditional. See [selection](references/dynamic-matrices.md).
+- Only manual preparation writes release refs. Only tag qualification or an
+  explicitly authorized recovery may distribute artifacts and write GitHub
+  Releases. Scope credentials and write/OIDC permissions to the responsible job.
+- Preserve the artifact-first exception for the action catalog itself: published
+  digests must exist before committing action metadata. Do not silently migrate
+  its own bootstrap pipeline or unrelated consumers while adding step interfaces.
 
 ## Catalog only: one Docker action, one task
 
@@ -77,7 +68,7 @@ routing and syntax checks remain independently usable.
 - Publish dedicated images to `ghcr.io/tdesaules/github-actions/<image>`. The repository's
   `/actions` page is the execution UI, not the image registry.
 - Give each specialized operation its own directory, `action.yml`, `Containerfile`,
-  fixed-operation Go executable, README, and tests. Put linters under `lint/<linter>/`.
+  fixed-operation Go executable, README, and tests. Put linters under `steps/lint/<linter>/`.
   Do not introduce a generic runtime operation selector.
 - Put repository-only CI helpers in **`.github/scripts/`**, separating workflow
   infrastructure from application code and distributable skill resources. Keep
@@ -96,7 +87,7 @@ routing and syntax checks remain independently usable.
   sources; report existing migration debt. Verify copied runtime dependencies
   and retain required configuration/licenses.
 - Released actions use `runs.using: docker` and verified `docker://...@sha256:...`
-  references. Invoke operations with named, direct `uses:` steps; keep conditions,
+  references. Invoke operations with named `uses:` steps inside composites; keep conditions,
   matrices, permissions and artifact transfer visible. Host Python, `docker run`,
   or composite host-script wrappers are not substitutes for these catalog actions.
 - Qualify native AMD64/ARM64 images on hosted runners, then publish the exact
@@ -137,11 +128,9 @@ case promote the exact qualified artifact; see [publication](references/release-
 - Preserve the narrow qualified Buildah composite launcher: `vfs`, `chroot`, inner
   `--network=host`, scoped seccomp/AppArmor options. Do not extend it to arbitrary
   engine launchers, socket mounts, privileged mode, extra capabilities, or daemon changes.
-- Use composites to assemble `uses:` calls only when that reuse is needed; do not
-  hide individual checks in a dispatcher. Reusable workflows delegate whole jobs
-  only under the approved three-visible-workflow exception above; preserve
-  explicit outputs and release gates across that boundary. A job container requires
-  a genuine whole-job environment.
+- Use only declarative `uses:` steps inside job composites. Reusable workflows
+  are an explicit exception for shared multi-job graphs, not a way to hide the
+  consumer graph. Extra workflow files require approval and observed visibility.
 - Outside this catalog contract, an explicitly chosen Podman/Python composite can
   be valid GitHub syntax. Distinguish that validity from compliance with this policy.
 - If bootstrap requires temporary bridges, document their removal condition and
@@ -153,22 +142,19 @@ Read [the job contract](references/job-contract.md) when creating or changing
 any of the three workflows, job conditions, outputs, or release routing. It defines the required
 event matrix, needs graph, output names, artifacts, and success criteria.
 
-| Job | Responsibility | needs |
+| Job | Responsibility | Dependencies |
 | --- | --- | --- |
-| `check` | Validate source/event policy and emit a deterministic execution plan | none |
-| `lint` | Run selected static checks; no release builds or runtime qualification | `check` |
-| `build` | Build selected native candidates; emit untested archives/receipts | `check`, `lint` |
-| `test` | Test exact candidates or published digests, generate SBOMs and scans | `check`, `lint`, `build` |
-| `release` | Prepare images/references/tag, or verify a tag and publish the GitHub Release | `check`, `lint`, `build`, `test` |
-| `maintenance` | Scheduled/manual Renovate, rescans and link checks, independently | none |
+| `check` | Validate refs, repository hygiene, component wiring and select work | none |
+| `lint` | Selected static checks | check |
+| `<component>` | Build/package, test exact bytes, inventory, scan, transfer qualification | check, lint, actual upstream components |
+| `publish` | Verify receipts and distribute artifacts | check, lint, relevant component jobs |
+| `release` | Create or reconcile the GitHub Release | check, lint, components, publish when applicable |
+| `prepare-release` | Calculate versions, update notes, commit and tag | none, manual release only |
+| `maintenance` | Renovate, rescans and links | none, maintenance only |
 
-The first four jobs belong to both main and release; `release` belongs only to
-release.yml and `maintenance` only to maintenance.yml. `needs` stays within each
-workflow; never use a successful development run as release qualification.
-
-Require every selected dependency to succeed. A skipped dependency is acceptable
-only when check explicitly declared that phase empty. Tags never rebuild images;
-maintenance never enters release. Never treat skipped required tests as success.
+Require every selected dependency to succeed. A skipped job is acceptable only
+when the validated plan declared it empty. Never reuse a successful branch run
+as tag qualification. Keep artifact integrity and required tests blocking.
 
 Security checks are an explicit exception to failure propagation, not to reporting.
 Read [the advisory security policy](references/security-policy.md) when implementing
@@ -190,7 +176,7 @@ blocking. `tested: true` means functional qualification, not security approval.
    conditions, matrices and permissions visible. Discover components from source, action metadata
    and build dependencies; do not add a central catalog manifest/lockfile or
    catalog-level `catalog/`, `config/`, `security/` trees. Keep tool config at the root.
-   `build` emits archives/receipts with `tested: false`; `test` verifies and executes
+   The build step emits untested candidates; the qualification step verifies and exercises
    those artifacts, generates SBOMs/scans, rechecks integrity, then emits `tested: true`.
 4. Validate source selection and skipped/failed/cancelled dependencies. Use
    [dynamic matrices](references/dynamic-matrices.md) for changed-file workflows.

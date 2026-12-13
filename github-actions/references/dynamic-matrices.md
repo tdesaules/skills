@@ -1,5 +1,10 @@
 # Change selection and dynamic matrices
 
+Declare every application component as a literal job in `development.yaml`.
+Select with plan flags, not a component matrix. Only independent variants or
+publication fan-out justify a matrix. The following image-specific examples
+apply to the artifact-first Docker action catalog, not the consumer tag flow.
+
 The workflow contract linked from SKILL.md defines output names and routing. Here
 `has_images` means nonempty build_matrix; separate has_lint/has_tests flags gate
 lint_matrix/test_matrix. Tag validation selects published-image tests, never builds.
@@ -96,9 +101,8 @@ exceptions; avoid filtering out events needed to compute the selection.
 
 ## Separate construction and qualification
 
-Keep check/lint/build/test in main.yml and in release.yml, with release only in
-release.yml. Keep maintenance alone in maintenance.yml. Each qualification chain
-owns its plan and artifacts; do not pass needs across workflows.
+The catalog qualification chain owns its plan and artifacts. Never pass needs
+across workflow runs. Keep consumer build/test steps inside named component jobs.
 Derive selection before checks, pass outputs from check, and keep build/test as
 separate jobs with bounded, non-fail-fast native AMD64/ARM64 matrices.
 
