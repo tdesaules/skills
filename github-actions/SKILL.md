@@ -30,6 +30,10 @@ checks, not substitution with a bare base. If the companion is unavailable,
 preserve existing references and report the policy check as unresolved; workflow
 routing and syntax checks remain independently usable.
 
+For migrations, old `main.yml` pipelines or questions about why a rule changed,
+read the [decision history and migration guide](references/evolution.md).
+Use the current contract below for new consumers.
+
 ## Consumer workflows: explicit graph, dynamic selection
 
 - Use three visible entrypoints: `development.yaml` (`development`) for branch
