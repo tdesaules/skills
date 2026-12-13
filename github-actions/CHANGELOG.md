@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-13
+
+### Added
+
+- define explicit jobs and central composites
+- describe multi-artifact release dependencies
+- specify scoped version sources and release inventories
+- align CI guidance and model a Rust API release
+
+### Fixed
+
+- put the domain first in compound job names
+- decouple app, image and chart versions
+
 ## 1.0.0 - 2026-12-12
 
 ### Added
