@@ -1,6 +1,7 @@
 {
   "skill_name": "github-actions",
   "evals": [
+    {"id": 23, "prompt": "Only fix(container) changes the image. Our app, image and chart have separate versions and we want no VERSION file. Prepare the version plan and release inventory.", "expected_output": "Use independent cliff.toml files, validate scope against paths and bump the previous tagged image changelog version by patch. Inject the image version at build time. List unchanged app and chart versions and their actual dependencies alongside the updated image in the global GitHub Release."},
     {"id": 21, "prompt": "The app moves to 1.3.0. Image 3.4.0 still embeds 1.2.0 and chart 2.1.0 pins that image. What should release-prepare change?", "expected_output": "Bump only the app and global catalog by minor. Preserve both downstream versions and chart appVersion 1.2.0. Distinguish testing from explicit dependency adoption."},
     {"id": 22, "prompt": "Patch only the base of image 3.4.0. The latest app differs from its pinned binary. The chart does not opt into an image upgrade.", "expected_output": "Reuse the exact pinned binary, publish image 3.4.1 and bump the catalog by patch. Leave the app, chart and chart's deployed image unchanged."},
     {"id": 19, "prompt": "Name the manual release preparation job and the component job for the github-actions skill.", "expected_output": "Use release-prepare and the matching composite path. Keep github-actions unchanged because it is a canonical component ID."},

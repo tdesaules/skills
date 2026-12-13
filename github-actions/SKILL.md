@@ -106,8 +106,10 @@ Use the current contract below for new consumers.
 
 ## According to the delivered artifact
 
-Version the application, its OCI image and its Helm chart independently.
-Track which binary the image embeds and which image the chart deploys.
+Version the application, its OCI image and its Helm chart independently with
+one `cliff.toml` per component and required Conventional Commit scopes.
+Every GitHub Release must identify the changed components, list all versions,
+and state which binary the image embeds and which image the chart deploys.
 An upstream release does not itself select a downstream upgrade. See
 [component versioning](references/release-publishing.md#independent-component-versions).
 

@@ -22,12 +22,33 @@ Never use the global tag as a fallback component version.
 | Component | Own version | Dependency selection |
 | --- | --- | --- |
 | `src` | Native manifest such as `Cargo.toml` | Publish an identifiable binary and checksum |
-| `container` | Dedicated metadata such as `container/VERSION` | Explicit app version and verified binary checksum; record them in provenance |
+| `container` | Latest released heading of `container/CHANGELOG.md` in Git | Explicit app version and verified binary checksum; record them in provenance |
 | `chart` | `Chart.yaml` → `version` | `values.yaml` selects the image version and digest; quoted `appVersion` describes the app inside that selected image |
 
-Use the existing project layout. Compute each direct bump with git-cliff over
-that component's paths and dependencies since the previous global tag, using
-its own previous version and configuration. Separate **testing compatibility**
+Keep one git-cliff configuration and one changelog per component, for example
+`src/cliff.toml`, `container/cliff.toml`, `chart/cliff.toml` and their sibling
+`CHANGELOG.md` files. Reserve the root `cliff.toml` for aggregate release notes.
+Use actual component names and the repository's existing layout.
+
+Require `type(component): description` or `type(component)!: description`.
+For each component, select commits since the previous stable global tag by
+owned paths and require the matching scope in git-cliff's parsed context.
+Reject missing, unknown or mismatched scopes. Split independent edits; only
+allow a shared scope for deliberately coupled changes where defined by policy.
+The scope selects the owner and the type or breaking marker determines impact.
+Run git-cliff separately per component, applying the highest impact once to
+that component's previous SemVer, not to the previous global tag number.
+
+No separate `container/VERSION`, hard-coded `VERSION` or `ARG VERSION` in a
+Containerfile is required. Read the first released `## X.Y.Z - YYYY-MM-DD`
+heading below `## Unreleased` from the previous tagged image changelog. Write
+the new heading in the preparation commit only if its version advances.
+On the tag run read the recorded version and inject it as the image tag and
+`org.opencontainers.image.version` build label. Fail on malformed or missing
+prior state for an existing component. Do not query `latest` to infer a version.
+An app dependency pin is a separate input, not the image's own version.
+
+Separate **testing compatibility**
 from **adopting a dependency**. An upstream change may trigger integration
 tests without selecting new downstream releases.
 
@@ -48,8 +69,21 @@ Example, starting at catalog `4.0.0`, app `1.2.0`, image `3.4.0`, chart `2.1.0`:
 | Image adopts the new binary | 4.1.1 | 1.3.0 | 3.4.1 | 2.1.0 | 1.2.0 |
 | Chart adopts the new image | 4.1.2 | 1.3.0 | 3.4.1 | 2.1.1 | 1.3.0 |
 
-Record both the available versions and the actual dependency chain in the
-release inventory. The three latest versions need not be deployed together.
+Every GitHub Release must show what changed and the complete associated version
+set. Compare the tagged snapshot with the previous stable Git tag rather than
+the last successful upload. Include added, updated, unchanged and removed rows;
+show the old and new version, the actual dependencies and immutable artifact
+references where applicable. A backfill alone is not a version change.
+For example, the `4.1.1` release above would report:
+
+| Component | Status | Previous | Current | Actual dependency |
+| --- | --- | --- | --- | --- |
+| Application | Unchanged | 1.3.0 | 1.3.0 | — |
+| Image | Updated | 3.4.0 | 3.4.1 | Embeds application 1.3.0 |
+| Chart | Unchanged | 2.1.0 | 2.1.0 | Deploys image 3.4.0 with application 1.2.0 |
+
+Derive dependencies from verified package contents and provenance. Do not
+substitute the newest available versions for the ones actually selected.
 
 ## Releasing an application, image and chart
 
