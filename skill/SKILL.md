@@ -85,8 +85,14 @@ These are collection conventions, not Agent Skills requirements. For a new skill
 3. Copy the [git-cliff template](references/collection-cliff.toml) to
    `<name>/cliff.toml`. Preserve its Git grouping policy. Create
    `<name>/CHANGELOG.md` starting with `# Changelog`, a blank line and
-   `## Unreleased`. No workflow registration or individual Git tag is needed.
-4. Run `uv run .github/scripts/check_repository.py .` from the repository root.
+   `## Unreleased`. Do not create individual Git tags.
+4. Register the skill as a literal job in `.github/workflows/development.yaml`.
+   Copy a sibling job and replace every component key, name, source and version
+   lookup. Use one pinned `composites/skills/qualify` action. Add the job to
+   both `publish` and `release` dependencies and result gates. Remove these
+   entries when retiring a skill. Consult the `github-actions` companion for
+   workflow conventions when available.
+5. Run `uv run .github/scripts/check_repository.py .` from the repository root.
    The portable validator below does not check the collection's release files.
 
 For existing skills, preserve published versions and changelog history. Use
