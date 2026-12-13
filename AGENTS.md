@@ -94,6 +94,7 @@ uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --w
   Run integration tests with Git and git-cliff 2.14.2 on PATH:
   `uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration`.
 - Each job uses exactly one pinned `tdesaules/github-actions/composites/` action.
+  Prefix compound job names with the domain (`release-prepare`); preserve skill IDs.
   Implement its operations under `steps/` in the catalog. No local CI scripts.
   Retain legacy fixtures until hosted qualification of the replacement.
 - Keep repository-only CI helpers under `.github/scripts/`; skill-bundled scripts

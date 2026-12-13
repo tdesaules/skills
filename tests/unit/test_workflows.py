@@ -16,7 +16,7 @@ class ConsumerWorkflows(unittest.TestCase):
         names = {path.parent.name for path in ROOT.glob("*/SKILL.md")}
         expected = {
             "development": names | {"check", "lint", "publish", "release"},
-            "release": {"prepare-release"},
+            "release": {"release-prepare"},
             "maintenance": {"maintenance"},
         }
         self.assertEqual({p.name for p in WORKFLOWS.glob("*.y*ml")}, {f"{n}.yaml" for n in expected})
@@ -28,6 +28,8 @@ class ConsumerWorkflows(unittest.TestCase):
                 with self.subTest(workflow=workflow, job=name):
                     step, = job["steps"]
                     self.assertNotIn("run", step)
+                    if name == "release-prepare":
+                        self.assertIn("/composites/skills/release-prepare@", step["uses"])
                     self.assertRegex(step["uses"], r"^tdesaules/github-actions/composites/[a-z0-9/-]+@[0-9a-f]{40}$")
                     if name in names:
                         self.assertNotIn("strategy", job)
