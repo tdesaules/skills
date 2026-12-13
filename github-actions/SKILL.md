@@ -43,6 +43,8 @@ Use the current contract below for new consumers.
   A merge into `main` already generates a push. Allow direct pushes; protect
   against force-pushes in repository settings. Check hosted visibility separately.
 - Declare one **explicit job ID per component**, even for identical components.
+  Use `<domain>-<operation>` for compound job IDs and corresponding composites
+  (e.g. `release-prepare`, `chart-package`); preserve canonical component IDs.
   Each job has exactly one step calling a pinned catalog composite, even when
   the composite has only one Docker step. Keep runners, permissions, timeouts,
   event guards and `needs` local. Read [composite contracts](references/composite-actions.md).
@@ -153,7 +155,7 @@ event matrix, needs graph, output names, artifacts, and success criteria.
 | `<component>` | Build/package, test exact bytes, inventory, scan, transfer qualification | check, lint, actual upstream components |
 | `publish` | Verify receipts and distribute artifacts | check, lint, relevant component jobs |
 | `release` | Create or reconcile the GitHub Release | check, lint, components, publish when applicable |
-| `prepare-release` | Calculate versions, update notes, commit and tag | none, manual release only |
+| `release-prepare` | Calculate versions, update notes, commit and tag | none, manual release only |
 | `maintenance` | Renovate, rescans and links | none, maintenance only |
 
 Require every selected dependency to succeed. A skipped job is acceptable only

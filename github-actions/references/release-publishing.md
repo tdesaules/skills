@@ -2,7 +2,7 @@
 
 ## Establish policy
 
-For consumers, `release.yaml` runs `prepare-release` on main without inputs.
+For consumers, `release.yaml` runs `release-prepare` on main without inputs.
 Use git-cliff and the repository's rules, stage version files and changelogs,
 create `chore(release): version X.Y.Z` with a reason body when files change,
 then atomically push the commit and annotated tag with the scoped App. Check

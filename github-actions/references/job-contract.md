@@ -5,7 +5,7 @@
 | Event | Workflow | Required work |
 | --- | --- | --- |
 | Push to any branch | `development.yaml` | `check`, selected `lint` and explicit component jobs; no publication |
-| Manual on main, no inputs | `release.yaml` | `prepare-release` only; no lint, artifact builds, tests or publishing |
+| Manual on main, no inputs | `release.yaml` | `release-prepare` only; no lint, artifact builds, tests or publishing |
 | Stable annotated tag push | `development.yaml` | Validate and qualify the release set, distribute and create the release |
 | Manual recovery on main with a tag | `development.yaml` | Current orchestration, original sources, no new refs |
 | Schedule or manual on main | `maintenance.yaml` | `maintenance` only |
