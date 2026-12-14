@@ -171,7 +171,12 @@ annotated tag. The 72-character subject guideline is a recommendation.
   labels, duplicate JSON keys, fixture paths, skill-name matching and orphan evals.
   It parses Markdown links/reference links/images across skills, docs, root Markdown
   and workflow documentation, checking local file/directory paths and repository escapes.
-- External HTTP links, HTML links and URL fragment/heading anchors are not checked.
+- Repository validation skips HTTP requests, HTML links and URL fragments.
+  Maintenance checks external HTTP(S) links in one advisory Lychee run. Read
+  the job summary and `external-links/external-links.json` artifact for
+  `clean`, `findings` or `tool_error`. Inspect 404/410 first; a 429 indicates
+  rate limiting. Grype still runs after a successful SBOM even if Renovate
+  failed. Authentication and Renovate errors remain blocking.
   JSON checks cover syntax/schema, final newlines and trailing whitespace, without
   forcing a pretty-printing style on evaluation data.
 - Ruff's root config checks syntax, imports/names and whitespace without an unrelated
