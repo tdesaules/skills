@@ -85,5 +85,6 @@ it must not be interpreted as a qualification or promotion requirement. A releas
 may be unsigned or have findings: state that accurately in its evidence/summary.
 
 In maintenance, scanner/SBOM/review failures produce warnings and reports, not job
-failure. Renovate operation failures and non-security link-check failures still
-affect the maintenance result. Do not mark a skipped Renovate operation successful.
+failure. External link findings and tool errors are also advisory. Keep Grype
+independent of link and Renovate outcomes. Renovate operation failures still
+fail maintenance. Do not mark a skipped Renovate operation successful.

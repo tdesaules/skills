@@ -115,9 +115,18 @@ manifest 404 indicates absence. Authentication failures,
 conflicting bytes and registry outages are not evidence of absence. Recheck
 all references before recording the GitHub Release. Never move a tag.
 
-Schedule maintenance independently. Run containerized Renovate, advisory
-rescans and external link checks even if another operation fails. Retain reports;
-missing Renovate credentials and link-check failures affect the job result.
+Schedule maintenance independently. Authentication and Renovate failures
+fail the job. Continue independent checks after failures: use an explicit
+status function such as `!cancelled() && steps.sbom.outcome == 'success'`
+for Grype so GitHub's implicit `success()` cannot skip it after another error.
+
+Validate local links offline as a required source check. Run external HTTP(S)
+checks only in maintenance. Use `steps/maintenance/check-links` once per
+document set so Lychee shares its host limits. Allow a repository TOML override
+through `link-config` when required. Report 404/410 first; flag 403, 429,
+timeouts and 5xx without treating them as proof of dead links. Keep external
+findings and tool failures advisory. Upload `external-links.json` even on
+failure and distinguish `clean`, `findings`, `tool_error` and a skipped step.
 
 ## Catalog-specific exception
 

@@ -139,6 +139,11 @@ case promote the exact qualified artifact; see [publication](references/release-
 
 ## Shared tooling and maintenance
 
+- Keep local links blocking and offline in development and release validation.
+  Only maintenance checks external HTTP(S) links. Use the catalog's advisory
+  Lychee step with per-host limits; retain its JSON and summary even on errors.
+  A third-party outage must not suppress Grype or mask a failed Renovate run.
+  See [maintenance routing](references/job-contract.md#recovery-and-maintenance).
 - Keep Buildah, Skopeo, ORAS, Syft, Grype and Cosign containerized. Use **Grype, not Trivy**,
   with non-blocking security reporting; highlight high/critical findings without
   making them a CI/release gate. For a portable skill, verify the SPDX file
