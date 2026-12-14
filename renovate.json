@@ -3,5 +3,13 @@
   "semanticCommits": "enabled",
   "semanticCommitScope": "deps",
   "commitBody": "Keep repository dependencies current with supported upstream releases.",
+  "packageRules": [
+    {
+      "description": "Containerfile examples contain literal tag and digest placeholders",
+      "matchFileNames": ["container/references/containerfile-templates.md"],
+      "matchDatasources": ["docker"],
+      "enabled": false
+    }
+  ],
   "pinDigests": true
 }
