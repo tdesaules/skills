@@ -74,8 +74,8 @@ uv run skill/scripts/validate.py --collection .
 uv run --with PyYAML==6.0.3 python tests/run.py
 ```
 
-- After committing, verify the local branch range with
-  `uv run --with PyYAML==6.0.3 python .github/scripts/check_commits.py --before "$(git rev-parse origin/main)"`.
+- After committing, verify `origin/main..HEAD` with the catalog's pinned
+  `steps/check/commit-messages` image as shown in `docs/ci.md`.
 - For portable collection validation use `uv run skill/scripts/validate.py --collection .`.
   For a single validator test use `uv run --with PyYAML==6.0.3 python -m unittest discover -s skill/scripts -k test_links_missing_escape_and_valid`.
 - The validator declares PyYAML via PEP 723; the unittest invocation needs its own
@@ -99,10 +99,10 @@ uv run --with PyYAML==6.0.3 python tests/run.py
 - Each job uses exactly one pinned `tdesaules/github-actions/composites/` action.
   Prefix compound job names with the domain (`release-prepare`); preserve skill IDs.
   Implement its operations under `steps/` in the catalog. No local CI scripts.
-  Keep the isolated release fixtures in `tests/integration/` until equivalent
-  coverage of the catalog actions is qualified.
-- Keep repository-only CI helpers under `.github/scripts/`; skill-bundled scripts
-  stay in their own `<skill>/scripts/` directory.
+  Keep the isolated Git histories for the collection's git-cliff policies
+  in `tests/integration/`. Test action implementations in the catalog.
+- Do not add consumer CI scripts. Skill-bundled scripts stay in their own
+  `<skill>/scripts/` directory.
 - Portable skill archives are qualified once on AMD64. The central catalog owns
   the CI images and their native qualification. See `docs/ci.md` for the
   full collection check with the catalog validator.

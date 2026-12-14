@@ -146,8 +146,8 @@ GitHub may still pull images for conditional steps before evaluating their `if`.
 
 Push `tdesaules/github-actions` first, preserving both the step and composite
 commits. A remote action cannot resolve an unpublished local commit. Then push
-`skills`. The local Docker actions have been retired. Release simulations
-live under `tests/integration/` and are not publication entrypoints.
+`skills`. The integration tests exercise the real git-cliff configurations
+in temporary repositories. Action implementation tests live in the catalog.
 New Docker steps use the catalog's
 source Dockerfiles until both native variants are qualified and published.
 Repin the composites and then these workflows to pick up the verified digests.
@@ -198,6 +198,23 @@ The first two commands need Python 3.10+ and uv. The full check requires
 Python 3.11+ and the validator revision pinned by the `skills/check` composite.
 Do not push this repository automatically; the user controls Git pushes.
 
-Repository-only CI helpers live in `.github/scripts/`. The scripts bundled under
+### Check local commits
+
+Use the same Docker action as `composites/skills/check`. While its metadata
+uses `image: Dockerfile`, build the pinned source from a sibling catalog clone.
+Run these commands from the root of a full `skills` checkout:
+
+```bash
+step=528f9b8dc5c76bce7f92be52df7589dd7f075754
+git -C ../github-actions archive "$step:steps/check/commit-messages" Dockerfile main.go |
+  podman build -t "localhost/skills-commit-check:$step" -
+podman run --rm --network none -v "$PWD:/github/workspace:ro,z" \
+  -e BEFORE="$(git rev-parse origin/main)" "localhost/skills-commit-check:$step"
+```
+
+Update the revision with the nested action pin. After image publication use
+the verified `docker://` reference without its scheme instead of a local build.
+
+The scripts bundled under
 `skill/scripts/` belong to the installable authoring skill and stay with that skill.
 Action entrypoints, image recipes and validator unit tests live in the central catalog.

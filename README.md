@@ -91,7 +91,7 @@ and [CI and release procedure](docs/ci.md).
 
 1. Read [AGENTS.md](AGENTS.md) and the [authoring guide](skill/SKILL.md).
    Skills live at `<name>/SKILL.md`; keep their references, scripts and evals
-   inside that directory. Repository CI tools live under `.github/scripts/`.
+   inside that directory. Shared CI tools live in `tdesaules/github-actions`.
 2. For a new skill, follow the [collection checklist](skill/SKILL.md#publishing-in-tdesaulesskills-only)
    and update the table above. Register its explicit job and both downstream
    gates in `development.yaml`. Leave subsequent versions to automation.
