@@ -92,8 +92,9 @@ These are collection conventions, not Agent Skills requirements. For a new skill
    both `publish` and `release` dependencies and result gates. Remove these
    entries when retiring a skill. Consult the `github-actions` companion for
    workflow conventions when available.
-5. Run `uv run .github/scripts/check_repository.py .` from the repository root.
-   The portable validator below does not check the collection's release files.
+5. Run `uv run skill/scripts/validate.py --collection .` from the repository
+   root. Use the catalog's `steps/skills/validate` for release files, evaluation
+   data and repository links. See the collection's `docs/ci.md` for local usage.
 
 For existing skills, preserve published versions and changelog history. Use
 Conventional Commits and separate unrelated skill edits: each affected directory
