@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.2.1 - 2026-12-14
+
+### Fixed
+
+- **ci** — run the git-cliff installer as a standalone shell script
+- **release** — recover failed tags through catalog-only patches
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.2.0...1.2.1)
+
 ## 1.2.0 - 2026-12-13
 
 ### Added
