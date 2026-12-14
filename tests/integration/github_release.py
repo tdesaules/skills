@@ -2,24 +2,12 @@
 
 import json
 import os
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
-
 from catalog import git, numbers, selection, versions
 from registry import manifest
 
 
 def api(path, method="GET", body=None):
-    url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/releases{path}"
-    headers = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Content-Type": "application/json"}
-    data = json.dumps(body).encode() if body else None
-    try:
-        with urlopen(Request(url, data, headers, method=method), timeout=30) as response:
-            return json.load(response)
-    except HTTPError as exc:
-        if method == "GET" and exc.code == 404:
-            return None
-        raise
+    raise AssertionError("Release tests must mock GitHub calls")
 
 
 def main():
@@ -53,7 +41,3 @@ def main():
     payload = {"tag_name": tag, "name": tag, "body": notes, "make_latest": str(promote).lower()}
     result = api(f"/{existing['id']}", "PATCH", payload) if existing else api("", "POST", payload)
     print(result["html_url"])
-
-
-if __name__ == "__main__":
-    main()

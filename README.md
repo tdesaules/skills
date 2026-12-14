@@ -108,13 +108,13 @@ From the repository root with Python 3.10+ and [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv run skill/scripts/validate.py ./helm
-uv run .github/scripts/check_repository.py .
-uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --with tomli==2.2.1 python tests/run.py
+uv run skill/scripts/validate.py --collection .
+uv run --with PyYAML==6.0.3 python tests/run.py
 ```
 
-The first command checks portable format and local links. The second checks
-all skills, release files, evaluation data and repository links. Neither tests
-agent behavior. See [CI](docs/ci.md#local-reproduction) for release integration tests.
+The first two commands check portable format and links for one or all skills.
+See [CI](docs/ci.md#local-reproduction) for the central validator covering
+release files, evaluations and repository links, and for release integration tests.
 
 The official [skills-ref](https://github.com/agentskills/agentskills/tree/main/skills-ref)
 validator can also check each folder with `skills-ref validate ./helm`.

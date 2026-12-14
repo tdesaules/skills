@@ -1,6 +1,5 @@
-"""Prepare one catalog commit; only a main-branch dispatch may push it."""
+"""Model release preparation in an isolated test repository."""
 
-import base64
 from datetime import datetime, timezone
 import json
 import os
@@ -101,29 +100,3 @@ def prepare():
     git("tag", "-a", tag, "-m", f"Skills {tag}")
     print(body)
     return tag
-
-
-def main():
-    if os.environ["GITHUB_REF"] != "refs/heads/main" or os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch":
-        raise ValueError("Dispatch release on main only")
-    token = os.environ.pop("APP_TOKEN")
-    sha = os.environ["GITHUB_SHA"]
-    if git("status", "--porcelain") or git("rev-parse", "HEAD") != sha:
-        raise ValueError("Expected clean dispatch revision")
-    git("config", "user.name", "skills-release[bot]")
-    git("config", "user.email", "skills-release[bot]@users.noreply.github.com")
-    tag = prepare()
-    if not tag:
-        return
-    auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-    os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
-                      GIT_CONFIG_VALUE_0=f"AUTHORIZATION: basic {auth}")
-    if git("ls-remote", "origin", "refs/heads/main").split()[0] != sha:
-        raise ValueError("main advanced; dispatch again")
-    if git("ls-remote", "origin", f"refs/tags/{tag}"):
-        raise ValueError("Tag already exists")
-    git("push", "--atomic", "origin", "HEAD:refs/heads/main", f"refs/tags/{tag}")
-
-
-if __name__ == "__main__":
-    main()

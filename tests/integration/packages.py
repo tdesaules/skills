@@ -75,7 +75,3 @@ def main():
         raise ValueError("Unexpected package files")
     output("matrix", json.dumps({"include": matrix}))
     output("changed", str(bool(matrix)).lower())
-
-
-if __name__ == "__main__":
-    main()

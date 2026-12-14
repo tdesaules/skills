@@ -1,9 +1,6 @@
 """Freeze the target revision, original package sources and reused GHCR digests."""
 
-import json
-import os
-
-from catalog import VERSION, git, output, previous, selection, versions
+from catalog import VERSION, git, previous, selection, versions
 from registry import manifest
 
 
@@ -44,18 +41,3 @@ def plan(tag, recovery=False):
             sources[name] = revision
             missing.remove(name)
     return {"tag": tag, "target": target, "sources": sources, "reused": reused}
-
-
-def main():
-    recovery = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
-    if recovery and os.environ["GITHUB_REF"] != "refs/heads/main":
-        raise ValueError("Recover releases from main only")
-    tag = os.environ["RECOVER_TAG"] if recovery else os.environ["GITHUB_REF_NAME"]
-    result = plan(tag, recovery)
-    output("target", result["target"])
-    output("tag", tag)
-    output("plan", json.dumps(result))
-
-
-if __name__ == "__main__":
-    main()

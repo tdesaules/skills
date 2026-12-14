@@ -70,8 +70,8 @@ From repository root, with Python 3.10+ and uv:
 
 ```bash
 uv run skill/scripts/validate.py ./helm # focused skill check
-uv run .github/scripts/check_repository.py .
-uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --with tomli==2.2.1 python tests/run.py
+uv run skill/scripts/validate.py --collection .
+uv run --with PyYAML==6.0.3 python tests/run.py
 ```
 
 - After committing, verify the local branch range with
@@ -99,12 +99,13 @@ uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --w
 - Each job uses exactly one pinned `tdesaules/github-actions/composites/` action.
   Prefix compound job names with the domain (`release-prepare`); preserve skill IDs.
   Implement its operations under `steps/` in the catalog. No local CI scripts.
-  Retain legacy fixtures until hosted qualification of the replacement.
+  Keep the isolated release fixtures in `tests/integration/` until equivalent
+  coverage of the catalog actions is qualified.
 - Keep repository-only CI helpers under `.github/scripts/`; skill-bundled scripts
   stay in their own `<skill>/scripts/` directory.
-- Portable skill archives are qualified once on AMD64. Separately, when publishing
-  the CI tool images themselves, `.github/scripts/qualify_ci_actions.py --output <external-directory>`
-  qualifies the legacy local images. Those images require both platforms and real GHCR digests.
+- Portable skill archives are qualified once on AMD64. The central catalog owns
+  the CI images and their native qualification. See `docs/ci.md` for the
+  full collection check with the catalog validator.
 
 ## Git
 

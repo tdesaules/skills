@@ -146,8 +146,9 @@ GitHub may still pull images for conditional steps before evaluating their `if`.
 
 Push `tdesaules/github-actions` first, preserving both the step and composite
 commits. A remote action cannot resolve an unpublished local commit. Then push
-`skills`. Check hosted logs before removing the old local actions and test
-fixtures. Only the regression tests import the legacy helpers. New Docker steps use the catalog's
+`skills`. The local Docker actions have been retired. Release simulations
+live under `tests/integration/` and are not publication entrypoints.
+New Docker steps use the catalog's
 source Dockerfiles until both native variants are qualified and published.
 Repin the composites and then these workflows to pick up the verified digests.
 
@@ -166,10 +167,10 @@ annotated tag. The 72-character subject guideline is a recommendation.
 - Existing skill validator checks frontmatter and internal Markdown links.
 - The repository validator checks release metadata, changelog headings and TOML. Each skill's `[git]` policy must match the release template;
   `[changelog]` formatting can vary independently.
-- The local `.github/scripts/check_repository.py` checks eval IDs, required strings, boolean trigger
+- The catalog's `steps/skills/validate` checks eval IDs, required strings, boolean trigger
   labels, duplicate JSON keys, fixture paths, skill-name matching and orphan evals.
   It parses Markdown links/reference links/images across skills, docs, root Markdown
-  and action docs, checking local file/directory paths and repository escapes.
+  and workflow documentation, checking local file/directory paths and repository escapes.
 - External HTTP links, HTML links and URL fragment/heading anchors are not checked.
   JSON checks cover syntax/schema, final newlines and trailing whitespace, without
   forcing a pretty-printing style on evaluation data.
@@ -185,18 +186,18 @@ annotated tag. The 72-character subject guideline is a recommendation.
 ## Local reproduction
 
 ```bash
-uv run .github/scripts/check_repository.py .
-uv run --with PyYAML==6.0.3 --with markdown-it-py==4.0.0 --with mdurl==0.1.2 --with tomli==2.2.1 python tests/run.py
+uv run skill/scripts/validate.py --collection .
+uv run --with PyYAML==6.0.3 python tests/run.py
 # With git-cliff 2.14.2 and Git on PATH (isolated temporary repositories):
 uv run --with PyYAML==6.0.3 python -m unittest discover -s tests/integration
-python3 .github/scripts/qualify_ci_actions.py --output /absolute/external/skills-ci
+# Full repository check with a sibling tdesaules/github-actions checkout:
+uv run ../github-actions/steps/skills/validate/validate.py .
 ```
 
-The first two commands need Python 3.10+ and uv; qualification additionally needs
-Git and rootless Podman. Builds fetch pinned tools/packages; action execution is
-tested offline. Archive and receipt output belongs outside the checkout.
+The first two commands need Python 3.10+ and uv. The full check requires
+Python 3.11+ and the validator revision pinned by the `skills/check` composite.
 Do not push this repository automatically; the user controls Git pushes.
 
 Repository-only CI helpers live in `.github/scripts/`. The scripts bundled under
 `skill/scripts/` belong to the installable authoring skill and stay with that skill.
-Action entrypoints and image recipes remain under `.github/actions/`.
+Action entrypoints, image recipes and validator unit tests live in the central catalog.

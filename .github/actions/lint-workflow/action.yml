@@ -1,5 +1,0 @@
-name: Lint workflow
-description: Validate all three workflows with pinned actionlint
-runs:
-  using: docker
-  image: Dockerfile
