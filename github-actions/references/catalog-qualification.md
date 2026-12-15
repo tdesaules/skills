@@ -158,7 +158,7 @@ ownership, or inconsistent flags/matrices. Use the same selector for reuse check
   and complete functional test evidence. Attempt advisory signature/attestation
   verification without gating publication on its result; create/update only
   the matching GitHub Release notes/assets idempotently, using Keep a Changelog
-  notes and the optional asset/OCI distribution policy. Publish without draft or
+  notes and the [release evidence contract](release-evidence.md). Publish without draft or
   prerelease status; update latest only for the newest stable version. Never rebuild images,
   mint a new tag, move an existing tag, or republish replacement images.
 - **Outputs:** release evidence with image source commits, final catalog commit,

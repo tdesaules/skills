@@ -113,6 +113,9 @@ Use the current contract below for new consumers.
 - Qualify native AMD64/ARM64 images on hosted runners, then publish the exact
   tested archives/index without reconstruction. Distinguish implementation, image
   qualification/publication, workflow activation and observed hosted execution.
+  Keep the root-context `Containerfile` as the sole recipe. Only pin consumer
+  composites after verifying both platforms at the published digest. Check
+  metadata aliases and consumer pins too; a new tag does not upgrade them.
 - Version the catalog globally with Git tags/GitHub Releases such as `1.2.3`, no
   `v` prefix. Reserve catalog SemVer for Git, not image tags; do not publish catalog
   images under SemVer or `latest` aliases. Keep upstream tool versions intact and
@@ -224,7 +227,7 @@ blocking. `tested: true` means functional qualification, not security approval.
    Verify runner support, inputs/outputs, workspace permissions, and the actual image.
 6. For releases or maintenance, read [publication](references/release-publishing.md).
    Apply its git-cliff bump policy, Keep a Changelog notes, annotated release tags,
-   optional recommended assets, and OCI/ORAS distribution defaults with native-format
+   [release evidence contract](references/release-evidence.md), and OCI/ORAS distribution defaults with native-format
    and binary-download exceptions. Use the `conventionalcommits` and `commit`
    companions for message semantics and Git mutations respectively.
    Publish the tested artifact rather than rebuilding it; never invent a digest.
@@ -238,6 +241,13 @@ Before remote work, check the source-push identity's workflow permissions separa
 from job, shared bot App, registry and signing credentials; do not expose tokens.
 
 ## Gotchas
+
+- Test zero, one and several selected artifacts. `actions/download-artifact`
+  v8.0.2 extracts one pattern match directly into `path` even when
+  `merge-multiple: false`. For one `qualified-<name>` set the destination
+  to `qualified/qualified-<name>` using the validated publication matrix.
+  For several use `qualified/`; for zero skip download and verify all reused
+  digests. Never weaken name, SHA, version, tested or checksum checks.
 
 - A reusable workflow is called by `jobs.<id>.uses`; that job cannot also have steps.
 - `uses:` does not imply a Docker action. Inspect `runs.using` and `runs.image`.

@@ -164,12 +164,11 @@ Publish directly after validation: no draft or prerelease by default, and reject
 prerelease tags under this policy. Mark the newest stable version as GitHub's
 latest release explicitly; an older maintenance release must not replace it.
 
-## Optional assets and OCI distribution
+## Release assets and OCI distribution
 
-The following release assets are optional but recommended when applicable. Select
-them for the project; do not require every project to produce every asset.
-Optional public attachments do not make functional tests or internal integrity
-and qualification evidence optional.
+Apply the [versioned evidence contract](release-evidence.md) on tag publication.
+Require durable release evidence and checksums. Select product downloads by
+format. Security generation is advisory; report missing outputs explicitly.
 
 | Asset | Recommended publication |
 | --- | --- |
@@ -178,12 +177,12 @@ and qualification evidence optional.
 | Container images | Native OCI images/indexes in GHCR using Buildah/Skopeo; link immutable digests in notes, no archive attachment by default |
 | Helm charts | Helm's native OCI publication and media types; no generic ORAS rewrapping |
 | Ecosystem packages | Preserve the ecosystem's native format, tooling and registry |
-| SBOMs | SPDX JSON per distributed image/platform or binary, bound to its digest/checksum; optional release attachments |
+| SBOMs | Attempt CycloneDX and SPDX JSON per qualified subject and platform, bound to its digest/checksum; attach `sbom.tar.gz` when available |
 | Checksums | SHA256SUMS covering distributed release files, excluding itself/signatures; OCI objects already have digests |
 | Provenance | Source/workflow-bound attestations using the relevant native tooling and OCI association where supported |
-| Security scans | Detailed timestamped CI artifacts, with summary/run links in the release |
-| Test reports | Detailed CI artifacts and execution links rather than default release attachments |
-| Evidence collection | Optional generated release-evidence.json with source/final commits, tag, platforms, digests, checksums and test/attestation links |
+| Security scans | `security-report.json` and available `security-reports.tar.gz`; retain internal diagnostics separately |
+| Test reports | `test-report.json`, `test-report.junit.xml` and applicable `test-reports.tar.gz` |
+| Evidence collection | Generated `release-evidence.json` with source/final commits, tag, platforms, digests, checksums and run identity |
 | Signatures | Cosign for images; signed checksums for binaries when a signing identity is configured |
 
 **OCI is the default distribution mechanism for published generic artifacts that
