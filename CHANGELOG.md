@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.2.2 - 2026-12-15
+
+### Fixed
+
+- **github-actions** 1.1.0 → 1.1.1
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.2.1...1.2.2)
+
 ## 1.2.1 - 2026-12-14
 
 ### Fixed

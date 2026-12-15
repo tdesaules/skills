@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-15
+
+### Fixed
+
+- keep remote link failures advisory
+
 ## 1.1.0 - 2026-12-13
 
 ### Added
