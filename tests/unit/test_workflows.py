@@ -21,6 +21,12 @@ class ConsumerWorkflows(unittest.TestCase):
             self.assertIn("github.ref_type == 'tag'", gate)
             self.assertIn("needs.check.outputs.tag == github.ref_name", gate)
             self.assertNotIn("workflow_dispatch", gate)
+        # A single matching artifact is extracted directly into the requested
+        # directory. The release composite needs the same names as publication.
+        publication = development["jobs"]["publish"]["strategy"]["matrix"]
+        release_inputs = development["jobs"]["release"]["steps"][0]["with"]
+        self.assertEqual(publication, "${{ fromJSON(needs.check.outputs.matrix) }}")
+        self.assertEqual(release_inputs["matrix"], "${{ needs.check.outputs.matrix }}")
         release = yaml.load((WORKFLOWS / "release.yaml").read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(release["on"], {"workflow_dispatch": ""})
 

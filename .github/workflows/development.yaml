@@ -367,8 +367,9 @@ jobs:
       contents: write
       packages: read
     steps:
-      - uses: tdesaules/github-actions/composites/skills/release@056fc388d8138a0f60411670531bd88b90ac3529
+      - uses: tdesaules/github-actions/composites/skills/release@fb328f3a4d9804d150093ec663aab61f85732873
         with:
+          matrix: ${{ needs.check.outputs.matrix }}
           components: ${{ needs.check.outputs.components }}
           publish: ${{ needs.check.outputs.publish }}
           target: ${{ needs.check.outputs.target }}
