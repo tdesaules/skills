@@ -142,15 +142,16 @@ dependencies are present, Grype produces the advisory report. An incomplete
 inventory or unsupported requirement is an error, never a clean scan.
 GitHub may still pull images for conditional steps before evaluating their `if`.
 
-## Bootstrap and rollout
+## Rolling out published actions
 
 Push `tdesaules/github-actions` first, preserving both the step and composite
 commits. A remote action cannot resolve an unpublished local commit. Then push
 `skills`. The integration tests exercise the real git-cliff configurations
 in temporary repositories. Action implementation tests live in the catalog.
-New Docker steps use the catalog's
-source Dockerfiles until both native variants are qualified and published.
-Repin the composites and then these workflows to pick up the verified digests.
+All seven composites use prebuilt GHCR actions. For an upgrade, verify the
+AMD64 and ARM64 index digest at each nested step revision, then update the
+composite pins in the three workflows. Hosted logs should show image pulls
+instead of Dockerfile builds during job setup.
 
 ## Checks and limits
 
@@ -205,20 +206,16 @@ Do not push this repository automatically; the user controls Git pushes.
 
 ### Check local commits
 
-Use the same Docker action as `composites/skills/check`. While its metadata
-uses `image: Dockerfile`, build the pinned source from a sibling catalog clone.
-Run these commands from the root of a full `skills` checkout:
+Use the same published Docker action as `composites/skills/check` from the
+root of a full `skills` checkout:
 
 ```bash
-step=528f9b8dc5c76bce7f92be52df7589dd7f075754
-git -C ../github-actions archive "$step:steps/check/commit-messages" Dockerfile main.go |
-  podman build -t "localhost/skills-commit-check:$step" -
+image=ghcr.io/tdesaules/github-actions/check-commit-messages@sha256:d1f3360d5f522d5589f07889e95933929c390b415c56c89a6425ed0ce7705039
 podman run --rm --network none -v "$PWD:/github/workspace:ro,z" \
-  -e BEFORE="$(git rev-parse origin/main)" "localhost/skills-commit-check:$step"
+  -e BEFORE="$(git rev-parse origin/main)" "$image"
 ```
 
-Update the revision with the nested action pin. After image publication use
-the verified `docker://` reference without its scheme instead of a local build.
+Update this digest when the nested `steps/check/commit-messages` image changes.
 
 The scripts bundled under
 `skill/scripts/` belong to the installable authoring skill and stay with that skill.

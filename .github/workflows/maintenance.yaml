@@ -12,7 +12,7 @@ jobs:
   maintenance:
     runs-on: ubuntu-26.04
     steps:
-      - uses: tdesaules/github-actions/composites/maintenance@e63b2b726142ef54c099e8beb99f6081787f8661
+      - uses: tdesaules/github-actions/composites/maintenance@056fc388d8138a0f60411670531bd88b90ac3529
         with:
           app-id: ${{ vars.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
