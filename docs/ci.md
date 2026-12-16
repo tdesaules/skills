@@ -128,6 +128,26 @@ The named job packages one skill, tests it against its original Git revision,
 and uploads a qualified archive and receipt. A failed selected job or missing
 receipt blocks delivery.
 
+## Release attachments
+
+Pin `skills/check`, all `skills/qualify` jobs and `skills/release` together.
+On tags, `check` transfers the shared test results. The release job verifies
+the qualification receipts and registry references before attaching notes,
+`release-evidence.json`, JSON and JUnit results, security reports, available
+SPDX and CycloneDX inventories, in-toto qualification provenance and
+`SHA256SUMS`. Reused packages retain their original source and digest.
+Only newly qualified packages contribute fresh tests and inventories.
+
+The tag release job uses `id-token: write` for advisory signing. After
+downloading the assets together, run `sha256sum -c SHA256SUMS`. When the
+bundle is present, substitute the actual tag in this verification command:
+
+```bash
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "https://github.com/tdesaules/skills/.github/workflows/development.yaml@refs/tags/$tag" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+```
+
 ## Reading the security reports
 
 `security-<name>` contains the raw Syft output, the enriched `sbom.spdx.json`

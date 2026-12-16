@@ -27,6 +27,13 @@ class ConsumerWorkflows(unittest.TestCase):
         release_inputs = development["jobs"]["release"]["steps"][0]["with"]
         self.assertEqual(publication, "${{ fromJSON(needs.check.outputs.matrix) }}")
         self.assertEqual(release_inputs["matrix"], "${{ needs.check.outputs.matrix }}")
+        # The release consumes shared test and component artifacts from the same contract.
+        jobs = development["jobs"]
+        pins = {job["steps"][0]["uses"].split("@")[1] for job in jobs.values()
+                if re.search(r"/skills/(check|qualify|release)@", job["steps"][0]["uses"])}
+        self.assertEqual(len(pins), 1)
+        self.assertEqual({name for name, job in jobs.items()
+                          if job.get("permissions", {}).get("id-token") == "write"}, {"publish", "release"})
         release = yaml.load((WORKFLOWS / "release.yaml").read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(release["on"], {"workflow_dispatch": ""})
 
