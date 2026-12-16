@@ -78,6 +78,9 @@ Use the current contract below for new consumers.
 - Preserve the artifact-first exception for the action catalog itself: published
   digests must exist before committing action metadata. Do not silently migrate
   its own bootstrap pipeline or unrelated consumers while adding step interfaces.
+  When migrating the catalog, use the [component rollout](references/catalog-qualification.md):
+  one explicit `step-*` job with a native architecture matrix and one portable
+  `composite-*` job per public composite. Publish the composite archive via ORAS.
 
 ## Implementing central Docker steps
 
@@ -116,10 +119,11 @@ Use the current contract below for new consumers.
   Keep the root-context `Containerfile` as the sole recipe. Only pin consumer
   composites after verifying both platforms at the published digest. Check
   metadata aliases and consumer pins too; a new tag does not upgrade them.
-- Version the catalog globally with Git tags/GitHub Releases such as `1.2.3`, no
-  `v` prefix. Reserve catalog SemVer for Git, not image tags; do not publish catalog
-  images under SemVer or `latest` aliases. Keep upstream tool versions intact and
-  document technical signature tags separately. Reuse unchanged image digests.
+- Use one annotated global no-v Git tag and a GitHub Release. Each public
+  step and composite owns `cliff.toml` and `CHANGELOG.md`. Use its individual
+  version for its OCI repository, never the global catalog version or `latest`.
+  Preserve legacy digest references, upstream versions and technical signatures.
+  Execute composites via `uses: ...@<full-commit>`, not an ORAS reference.
 
 ## According to the delivered artifact
 

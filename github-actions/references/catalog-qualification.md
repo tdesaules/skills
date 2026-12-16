@@ -1,7 +1,46 @@
 # Artifact-first action catalog exception
 
-Only for the catalog publishing its own digest-pinned Docker steps. The existing
-bootstrap workflows may retain separate build/test jobs and prepare/publish modes.
+Only for the catalog publishing its own digest-pinned Docker steps and portable
+composite archives. Keep preparation artifact-first for the native images.
+
+## Explicit component graph
+
+1. Discover each `steps/<family>/<name>/action.yml` and each public
+   `composites/<path>/action.yml`. Ignore compatibility aliases as additional
+   owners. Require independent `cliff.toml` and `CHANGELOG.md`. Take versions
+   from released changelog headings, not a custom action metadata property.
+2. `development.yaml` handles branch and tag pushes. Use `check → lint` then
+   an explicit job per product. The step job `step-lint-lychee`, for example,
+   calls `composites/catalog/oci` with a two-row AMD64/ARM64 matrix.
+   Keep build, native tests, receipt checks, SPDX/CycloneDX, advisory Grype
+   and artifact upload in the same architecture job. Do not count the global
+   execution plan as a GitHub matrix. Respect the 256-row limit on every actual
+   matrix, including publication fan-out.
+3. Each `composite-*` job uses `composites/catalog/artifact` once on AMD64.
+   Validate literal dependency pins, required inputs and metadata. Archive only
+   tracked component files from the original version revision and verify their
+   paths, modes, checksums and bytes. A new upstream release does not change
+   a composite's version or pin. Run independent jobs in parallel unless a
+   candidate is an actual prerequisite.
+4. `release.yaml` runs manually on main. Qualify and publish the exact image
+   digests before `release-prepare` updates versions, notes and both canonical
+   and legacy action references. Atomically push one annotated global tag and
+   a scoped commit with a rationale. Use no manual version or recovery input.
+5. On the tag, verify native references without rebuilding. `publish` promotes
+   versioned step indexes and publishes composites with ORAS. `release` checks
+   the full inventory and records both product families in the release evidence.
+   Never authorize writes when a required selected job was skipped.
+6. `maintenance.yaml` remains independent. When Cosign verifies earlier images,
+   match the exact issuer, repository, signing workflow and main ref. Fulcio
+   can identify the called `image.yml`, not the caller. Continue after a failed
+   digest, report every outcome and keep verification advisory.
+
+For rollout, first publish the new controllers with the working graph. Rehearse
+in a disposable clone via `uv run scripts/test-catalog-topology.py` in the
+catalog. Follow its `docs/component-topology.md`: commit public interfaces,
+then job composites, then workflows and relocation, preserving all three SHAs.
+Do not activate the new graph against old images or infer hosted success from
+the local rehearsal.
 
 ## Validate the actual planner first
 
@@ -22,7 +61,7 @@ procedure. Verify native control archives, source, attempt, platform, receipts
 and remote digests before activating control pins. Verify that new owners are
 then qualified on both platforms. Repin composites and consumers separately.
 
-## Shared plan and interfaces
+## Legacy plan mapping and qualification invariants
 
 check is the sole source of selection for development/prepare/publish. Emit these
 job outputs through action outputs mapped to `jobs.check.outputs`:

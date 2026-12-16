@@ -124,8 +124,13 @@ GitHub Release, not an additional aggregate OCI package. Never assume a previous
 tag means its publications succeeded. See [job routing](job-contract.md).
 
 The Docker action catalog itself must publish and qualify its images before
-pinning digests in the tagged commit. This exception uses global no-v Git tags
-and no SemVer/latest aliases on catalog images. Keep tool versions distinct.
+pinning digests in the tagged commit. The no-v Git version identifies the
+whole catalog. Each step index is distributed under
+`ghcr.io/tdesaules/github-actions/steps/<family>/<name>:<component-version>`.
+Each portable composite uses `ghcr.io/tdesaules/github-actions/composites/<path>:<component-version>`
+and type `application/vnd.tdesaules.github-action.composite.v1`. Verify the
+ORAS round trip, reject conflicting bytes and record the immutable digest.
+Consumers execute the Git SHA. Keep upstream tool versions distinct.
 
 ## Versioning and release notes
 
