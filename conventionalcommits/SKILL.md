@@ -92,6 +92,14 @@ shipped guide without becoming a `fix`. Never choose a scope to bypass CI.
 
 ### Repository examples
 
+- In the component graph of `tdesaules/github-actions`, derive the scope
+  from the public directory, replacing `/` with `-` after the singular prefix.
+  `steps/lint/lychee` → `fix(step-lint-lychee): respect host limits`;
+  `composites/maintenance` → `feat(composite-maintenance): report unavailable links`.
+  Do not use the historical GHCR image ID as the scope. Split independent
+  changes; reserve `catalog` for an indivisible cross-component migration.
+  Shared build inputs can affect multiple binaries without changing the owner
+  of the shared code. Reserve `chore(release): version X.Y.Z` for automation.
 - In `tdesaules/skills`, use the exact affected skill name, including hyphens:
   `fix(github-actions): correct release routing`. Include related root docs
   and tests with that skill. `skill` is the authoring skill; `skills` is only
