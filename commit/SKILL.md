@@ -57,6 +57,12 @@ instead of silently skipping it. Install both skills together.
    edits. After a failed tag, commit the fix on main and let normal release
    preparation advance the catalog. Never move the tag or edit skill versions
    to trigger recovery.
+   For `tdesaules/github-actions`, verify the step's published digest and
+   platforms before committing a composite pin. Commit the public interface,
+   the composite and the calling workflow in dependency order. Keep the
+   referenced commits reachable; never squash an active pin. A step change
+   and an independent composite change are separate units, even if one
+   workflow will qualify both.
 4. Follow the loaded conventionalcommits skill. Draft a concise imperative subject
    and **always include a body explaining why** the change is needed, not a narration
    of changed lines. Do not invent rationale; resolve missing consequential intent.
