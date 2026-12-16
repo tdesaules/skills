@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-16
+
+### Added
+
+- **github-actions** 1.1.1 → 1.2.0
+
+### Fixed
+
+- **release** — preserve the receipt path for one published skill
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.2.2...1.3.0)
+
 ## 1.2.2 - 2026-12-15
 
 ### Fixed

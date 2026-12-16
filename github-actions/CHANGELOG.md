@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-16
+
+### Added
+
+- define verifiable release evidence
+
 ## 1.1.1 - 2026-12-15
 
 ### Fixed
