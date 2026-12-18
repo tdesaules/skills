@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-18
+
+### Added
+
+- specify per-product catalog qualification
+
 ## 1.2.0 - 2026-12-16
 
 ### Added

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-18
+
+### Added
+
+- derive scopes from catalog product paths
+
 ## 1.1.1 - 2026-12-13
 
 ### Fixed

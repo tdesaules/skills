@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-18
+
+### Added
+
+- order catalog changes by published dependencies
+
 ## 1.1.0 - 2026-12-12
 
 ### Added
