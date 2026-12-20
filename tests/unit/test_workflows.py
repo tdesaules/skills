@@ -48,6 +48,7 @@ class ConsumerWorkflows(unittest.TestCase):
         for workflow, ids in expected.items():
             spec = yaml.safe_load((WORKFLOWS / f"{workflow}.yaml").read_text())
             self.assertEqual(spec["name"], workflow)
+            self.assertEqual(spec["run-name"], "(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}")
             self.assertEqual(set(spec["jobs"]), ids)
             for name, job in spec["jobs"].items():
                 with self.subTest(workflow=workflow, job=name):
@@ -57,7 +58,6 @@ class ConsumerWorkflows(unittest.TestCase):
                         self.assertIn("/composites/skills/release-prepare@", step["uses"])
                     self.assertRegex(step["uses"], r"^tdesaules/github-actions/composites/[a-z0-9/-]+@[0-9a-f]{40}$")
                     if name in names:
-                        self.assertIn(f"'({name})'", spec["run-name"])
                         self.assertNotIn("strategy", job)
                         self.assertIn("/composites/skills/qualify@", step["uses"])
                         self.assertEqual(step["with"]["name"], name)
