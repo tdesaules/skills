@@ -1,20 +1,6 @@
 # Design example only. CATALOG_SHA and API-specific composite contracts must be resolved first.
 name: development
-run-name: >-
-  (${{ github.ref_type }}/${{ github.ref_name }}) :
-  ${{ github.ref_type == 'tag' && 'chore(release)' ||
-      startsWith(github.event.head_commit.message, 'Merge ') && 'merge' ||
-      format('{0}{1}',
-        startsWith(github.event.head_commit.message, 'feat(') && 'feat' ||
-        startsWith(github.event.head_commit.message, 'fix(') && 'fix' ||
-        startsWith(github.event.head_commit.message, 'perf(') && 'perf' ||
-        startsWith(github.event.head_commit.message, 'docs(') && 'docs' ||
-        startsWith(github.event.head_commit.message, 'chore(') && 'chore' || 'push',
-        contains(github.event.head_commit.message, '(src)') && '(src)' ||
-        contains(github.event.head_commit.message, '(container)') && '(container)' ||
-        contains(github.event.head_commit.message, '(chart)') && '(chart)' ||
-        contains(github.event.head_commit.message, '(release)') && '(release)' || '') }}
-
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'
 on:
   push:
     branches: ['**']

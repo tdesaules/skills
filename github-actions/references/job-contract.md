@@ -12,11 +12,16 @@
 
 Reject other manual refs explicitly. Prevent duplicate branch qualification
 only for the App-generated release commit on main, never by adding a skip-CI
-marker to the tagged commit. A skipped branch run can remain visible. Show
-compact titles such as `(branch/main) : docs(github-actions)` or
-`(tag/1.2.3) : chore(release)`. Never render the full commit body. GitHub
-evaluates `run-name` before jobs, so use known labels and a short fallback.
-Keep this display-only hint independent of validated scope and release routing.
+marker to the tagged commit. A skipped branch run can remain visible.
+Set the same top-level `run-name` in every entry workflow:
+
+```yaml
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'
+```
+
+Examples: `(branch/main): release`, `(branch/main): maintenance` and
+`(tag/1.2.3): development`. GitHub evaluates the title before jobs. Keep it
+independent of commit messages, scope validation and release routing.
 Disable cancellation for publications, serialize writes, and guard against main advancing.
 
 ## Planning

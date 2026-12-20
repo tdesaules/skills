@@ -31,7 +31,7 @@ literal name. Use `composites/skills/qualify` with `name`, selected `source`
 and `version`; the `container` skill is not a container build. Give `publish`
 and `release` direct dependencies on each job and check each result against
 selection. Validate names, inputs and gates against every root `*/SKILL.md`.
-Update the compact title scope list on additions, renames and retirements.
+Run titles use the ref and workflow name, so component changes need no title edits.
 Review the pinned `skills/check`, `lint`, `skills/qualify`, `skills/publish`,
 `skills/release`, `skills/release-prepare` and `maintenance` composites under
 `composites/`. Treat the optional inputs of an older action as compatibility

@@ -1,5 +1,6 @@
 # Design example only. Resolve the proposed composite and CATALOG_SHA before use.
 name: release
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'
 on:
   workflow_dispatch:
 permissions:

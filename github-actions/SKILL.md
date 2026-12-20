@@ -49,8 +49,9 @@ Use the current contract below for new consumers.
   for schedules and manual maintenance on `main`. No PR event unless requested.
   A merge into `main` already generates a push. Allow direct pushes; protect
   against force-pushes in repository settings. Check hosted visibility separately.
-  Prefer `(branch/main) : docs(github-actions)` or `(tag/1.2.3) : chore(release)`
-  to displaying commit bodies. Treat titles as hints, never authorization.
+  Use `run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'`
+  on every entrypoint, including manual and scheduled runs. Titles are display
+  only; never use them for authorization.
 - Declare one **explicit job ID per component**, even for identical components.
   Use `<domain>-<operation>` for compound job IDs and corresponding composites
   (e.g. `release-prepare`, `chart-package`); preserve canonical component IDs.
