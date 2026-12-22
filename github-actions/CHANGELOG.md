@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.4.1 - 2026-12-22
+
+### Fixed
+
+- follow the native candidate path and pin order
+
 ## 1.4.0 - 2026-12-22
 
 ### Added
