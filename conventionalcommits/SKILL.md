@@ -100,6 +100,11 @@ shipped guide without becoming a `fix`. Never choose a scope to bypass CI.
   changes; reserve `catalog` for an indivisible cross-component migration.
   Shared build inputs can affect multiple binaries without changing the owner
   of the shared code. Reserve `chore(release): version X.Y.Z` for automation.
+- For `tdesaules-agentic/agentic-runtime` use `runtime`; for
+  `tdesaules-agentic/gondolin-image` use `guest`. Workflow changes use
+  `actions` or `ci`; `test.sh` and `tests/` accept `tests` or the product.
+  Use `deps` only for eligible dependency paths such as `renovate.json`,
+  package manifests and `Containerfile`. Check every path in mixed commits.
 - In `tdesaules/skills`, use the exact affected skill name, including hyphens:
   `fix(github-actions): correct release routing`. Include related root docs
   and tests with that skill. `skill` is the authoring skill; `skills` is only

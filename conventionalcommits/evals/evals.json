@@ -1,6 +1,7 @@
 {
   "skill_name": "conventionalcommits",
   "evals": [
+    {"id": 15, "prompt": "In tdesaules-agentic/gondolin-image, can fix(deps) cover development.json and build.sh together?", "expected_output": "Use guest for an indivisible product fix spanning both paths. deps does not cover build.sh. Split independent edits and supply a reason body."},
     {"id": 14, "prompt": "Name commits for an independent steps/lint/lychee bug fix (historical image check-test-links) and a composites/maintenance feature in the action catalog.", "expected_output": "Use fix(step-lint-lychee) and feat(composite-maintenance) separately. Use the public component paths, not the historical registry name or downstream job set."},
     {"id": 13, "prompt": "In tdesaules/skills, distinguish a broken release script repair from routine workflow configuration. No skills changed.", "expected_output": "Use fix(ci) for the repair, a catalog patch only, and ci(actions) for routine configuration with no bump. Do not assign a skill scope."},
     {"id": 12, "prompt": "A new API endpoint changes only src. CI will also test its container. Should the subject be feat(container), feat(src) or a shared scope?", "expected_output": "Use feat(src) for the actual owner. Testing a downstream consumer does not make it an edited component or select its release."},
