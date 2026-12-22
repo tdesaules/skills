@@ -1,6 +1,7 @@
 {
   "skill_name": "container",
   "evals": [
+    {"id": 8, "prompt": "Gondolin's scratch transport reports zero packages. Can we call the guest clean and publish the whole image?", "expected_output": "Inventory the extracted guest, record missing inventory on failure, verify both the tested OCI transport and guest layer after rootless KVM checks and publish the guest layer only."},
     {"id": 1, "prompt": "Review this Containerfile fragment: FROM scratch; COPY app /app; USER 65532; HEALTHCHECK CMD curl http://localhost:8080/health; ENTRYPOINT [\"/app\"]. The binary is static but curl is not copied.", "expected_output": "Identify that the health command/shell cannot run in scratch, propose an app subcommand or runtime probe, and distinguish OCI metadata support."},
     {"id": 2, "prompt": "Review a compose service with ENTRYPOINT [\"/app\"] in its image and command: [\"migrate\"]. The image implements migrate and runs non-root with a writable volume.", "expected_output": "Accept the entrypoint/CMD combination; do not add /app again or demand an unrelated architecture."},
     {"id": 3, "prompt": "Can I copy a venv from python:3.12-slim-bookworm to distroless/python3-debian12 and assume it runs? Also check these choices against our runtime policy.", "expected_output": "Allow the Python build-only image, identify the final distroless runtime as outside the list, and explain interpreter path/version, ABI and library closure checks. Propose an allowed final runtime without requiring an allowlisted builder."},

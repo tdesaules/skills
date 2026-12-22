@@ -65,6 +65,16 @@ unapproved delivered runtime or unknown runtime provenance precisely; do not
 misclassify a build-only source image. Only an explicit user exception can widen
 the list of final runtimes.
 
+## Agentic guest qualification
+
+For the two `tdesaules-agentic` products the guest scratch image transports
+a compressed guest; the archive layer is the deliverable. Use rootless Podman
+with only `/dev/kvm`, no socket or privileged mode, to boot the exact pair
+on AMD64. Verify both OCI archive checksums before and after the tests and
+the guest layer separately. Inventory the extracted guest filesystem, not
+the scratch wrapper. A failed extraction is missing evidence, not a clean
+scan. For hosted routing use the `github-actions` companion when available.
+
 ## Workflow
 
 1. Inspect build files, lockfiles, ignore rules, compose/Quadlet definitions, and
