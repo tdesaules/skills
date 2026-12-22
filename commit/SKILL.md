@@ -63,6 +63,10 @@ instead of silently skipping it. Install both skills together.
    referenced commits reachable; never squash an active pin. A step change
    and an independent composite change are separate units, even if one
    workflow will qualify both.
+   For joint Agentic and catalog activation, commit the verified planner
+   change alone before rendering the Agentic bundles. Commit each bundle
+   separately, then the registration and remaining controls before caller
+   pins. Preserve those commits when merging concurrent release history.
 4. Follow the loaded conventionalcommits skill. Draft a concise imperative subject
    and **always include a body explaining why** the change is needed, not a narration
    of changed lines. Do not invent rationale; resolve missing consequential intent.

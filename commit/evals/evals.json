@@ -1,6 +1,7 @@
 {
   "skill_name": "commit",
   "evals": [
+    {"id": 10, "prompt": "Combine Agentic activation and catalog lint controller changes into one commit after publishing the tools.", "expected_output": "Explain the planner-only parent required by the bundle renderer. Keep separate immutable commits for the planner, bundles, registration, controls and callers. Do not squash referenced SHAs."},
     {"id": 9, "prompt": "Commit a Lychee fix and an independent maintenance composite feature in tdesaules/github-actions. Can we squash the new pinned revisions afterward?", "expected_output": "Commit by product separately, check the affected native and portable jobs, verify publication before repinning dependants, and keep referenced intermediate commits reachable."},
     {"id": 8, "prompt": "The skills tag failed lint. Commit the repository-only shell fix so we can recover missing packages.", "expected_output": "Stage and test only the repair, use fix(ci) with a reason, preserve the failed tag and leave versions to normal catalog preparation."},
     {"id": 7, "prompt": "I changed only a shared validator in the skill component. Can I restrict verification to that component by committing fix(skill)?", "expected_output": "Keep the correct owner scope but check affected dependants too. Do not stage unrelated files or bump downstream versions merely because their tests run."},
