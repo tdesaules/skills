@@ -42,6 +42,38 @@ then job composites, then workflows and relocation, preserving all three SHAs.
 Do not activate the new graph against old images or infer hosted success from
 the local rehearsal.
 
+## Component-owned native suites
+
+The job ID identifies the **product**. A `step-*` job calls one pinned
+`composites/catalog/oci`; a `composite-*` job calls `composites/catalog/artifact`.
+Only the catalog's native harness resolves local actions from the exact checkout.
+These internal suites are neither public ORAS products nor consumer CI helpers.
+
+1. Keep common build, runtime, security, final integrity and receipt gates in
+   the native job. Put product-specific runner scenarios in
+   `steps/<family>/<operation>/tests/action.yml`. Exercise the real candidate
+   via literal `uses: ./.candidate-actions/<family>/<operation>` after binding
+   the tested archive or published digest. Keep fixtures and negative assertions
+   in the same suite as their step IDs. Assert expected failures and absent
+   outputs before issuing a successful receipt. Forward only needed inputs
+   (`row`, `port`, `candidate-image`, `rust-source-sha`).
+2. For suite additions, removals or input changes run
+   `uv run scripts/catalog_topology.py native` in the catalog. Review and commit
+   the generated family routes under `workflow/catalog-native/tests/`. Match
+   the planner's image ID, including legacy names such as `check-test-links`
+   for `steps/lint/lychee`. Never interpolate `uses:` or generate YAML on the runner.
+3. Check suite and helper selection in both the Go planner and local Python
+   tooling. Run `go test ./shared/catalog -run NativeQualification` and
+   `uv run --with PyYAML==6.0.3 python scripts/validate-actions.py`.
+   Verify both hosted architectures. Follow the workflow pin through `catalog/check`
+   to the selector's actual published digest; changing source alone cannot activate it.
+4. Audit nested action outcomes against `runtime-test`, `rebuild` and `scan`.
+   A digest retest can legitimately omit the build, archive upload and scan.
+   Expect the common runtime check even without a dedicated suite. On rebuild,
+   verify the exact archive and functional receipts; on tag, check release
+   evidence including CycloneDX. A successful outer `oci` step alone does not
+   prove that the selected suite ran.
+
 ## Validate the actual planner first
 
 The following fields describe logical interfaces. The deployed catalog may map

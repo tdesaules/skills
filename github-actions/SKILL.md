@@ -82,6 +82,8 @@ Use the current contract below for new consumers.
   When migrating the catalog, use the [component rollout](references/catalog-qualification.md):
   one explicit `step-*` job with a native architecture matrix and one portable
   `composite-*` job per public composite. Publish the composite archive via ORAS.
+  For catalog-only hosted tests, follow [native suites](references/catalog-qualification.md#component-owned-native-suites).
+  Keep scenarios beside their image owner and regenerate literal routes offline.
 
 ## Implementing central Docker steps
 
