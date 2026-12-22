@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-22
+
+### Added
+
+- guide component-owned native qualification
+
+### Fixed
+
+- generate uniform workflow run titles
+
 ## 1.3.0 - 2026-12-18
 
 ### Added

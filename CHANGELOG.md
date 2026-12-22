@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.5.0 - 2026-12-22
+
+### Added
+
+- **github-actions** 1.3.0 → 1.4.0
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.4.0...1.5.0)
+
 ## 1.4.0 - 2026-12-18
 
 ### Added
