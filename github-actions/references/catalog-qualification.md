@@ -37,8 +37,10 @@ composite archives. Keep preparation artifact-first for the native images.
 
 For rollout, first publish the new controllers with the working graph. Rehearse
 in a disposable clone via `uv run scripts/test-catalog-topology.py` in the
-catalog. Follow its `docs/component-topology.md`: commit public interfaces,
-then job composites, then workflows and relocation, preserving all three SHAs.
+catalog. Follow its `docs/component-topology.md`: from the verified release
+run `uv run scripts/catalog_topology.py controls`, commit the reviewed job
+composites separately, then run `uv run scripts/catalog_topology.py callers`
+and commit the workflow pins. Preserve the referenced SHAs.
 Do not activate the new graph against old images or infer hosted success from
 the local rehearsal.
 
@@ -52,8 +54,10 @@ These internal suites are neither public ORAS products nor consumer CI helpers.
 1. Keep common build, runtime, security, final integrity and receipt gates in
    the native job. Put product-specific runner scenarios in
    `steps/<family>/<operation>/tests/action.yml`. Exercise the real candidate
-   via literal `uses: ./.candidate-actions/<family>/<operation>` after binding
-   the tested archive or published digest. Keep fixtures and negative assertions
+   via a literal path under `./.candidate-actions/` after binding the tested
+   archive or published digest. Follow the planner's `candidate` field: legacy
+   aliases use `<family>/<operation>`, new owners without an alias retain
+   `steps/<family>/<operation>`. Keep fixtures and negative assertions
    in the same suite as their step IDs. Assert expected failures and absent
    outputs before issuing a successful receipt. Forward only needed inputs
    (`row`, `port`, `candidate-image`, `rust-source-sha`).
