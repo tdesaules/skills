@@ -177,6 +177,9 @@ case promote the exact qualified artifact; see [publication](references/release-
 - Preserve the narrow qualified Buildah composite launcher: `vfs`, `chroot`, inner
   `--network=host`, scoped seccomp/AppArmor options. Do not extend it to arbitrary
   engine launchers, socket mounts, privileged mode, extra capabilities, or daemon changes.
+- For `tdesaules-agentic/agentic-runtime` and `tdesaules-agentic/gondolin-image`
+  only, follow [Agentic delivery](references/agentic-delivery.md) for the
+  dedicated KVM launcher, joint controller activation and tag-only delivery.
 - Use only declarative `uses:` steps inside job composites. Reusable workflows
   are an explicit exception for shared multi-job graphs, not a way to hide the
   consumer graph. Extra workflow files require approval and observed visibility.

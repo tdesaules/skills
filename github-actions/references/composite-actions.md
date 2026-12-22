@@ -14,7 +14,8 @@ not a job: it cannot set `runs-on`, `needs`, job permissions or a matrix.
   dispatcher to simulate a missing implementation.
 - Keep checkout, upload/download and App-token operations inside the composite,
   using pinned official infrastructure actions. Preserve the narrow approved
-  Buildah exception. Pass secrets explicitly as inputs only to authorized
+  Buildah exception and the [Agentic-only KVM launcher](agentic-delivery.md).
+  Pass secrets explicitly as inputs only to authorized
   actions. A composite cannot read `secrets` directly. Pass only the required
   caller inputs; never expose a credential through composite or job outputs.
 - Document inputs and outputs. Composite inputs are strings; map outputs using
