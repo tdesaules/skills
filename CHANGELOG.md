@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 1.6.0 - 2026-12-23
+
+### Added
+
+- **commit** 1.2.0 → 1.3.0
+- **container** 1.0.0 → 1.1.0
+- **conventionalcommits** 1.2.0 → 1.3.0
+- **github-actions** 1.4.1 → 1.5.0
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.5.1...1.6.0)
+
 ## 1.5.1 - 2026-12-22
 
 ### Fixed

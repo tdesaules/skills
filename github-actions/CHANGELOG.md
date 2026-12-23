@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.0 - 2026-12-23
+
+### Added
+
+- specify staged Agentic KVM delivery
+
 ## 1.4.1 - 2026-12-22
 
 ### Fixed

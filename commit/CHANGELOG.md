@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-23
+
+### Added
+
+- sequence joint Agentic and catalog activation
+
 ## 1.2.0 - 2026-12-18
 
 ### Added
