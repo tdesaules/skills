@@ -9,20 +9,16 @@ still need both native platforms.
 1. Qualify and publish the catalog tools. Verify the release tag, exact
    digests and native pairs, including the graph validator and KVM-aware
    planner. An older image behind newer metadata is insufficient.
-2. From the clean catalog release run
-   `python3 .github/scripts/activate-agentic.py --release TAG` and commit
-   only the planner change in `composites/catalog/check/action.yml`. Run
-   `--bundles` immediately afterwards. Review and commit each bundle, then
-   register the publication and release jobs with both downstream gates.
-3. If also activating catalog lint and maintenance, use
-   `uv run scripts/catalog_topology.py controls --release TAG` after the
-   Agentic commits, then `callers` after committing those controls. Preserve
-   referenced SHAs. Check the actual branch run and published bundles.
-4. From the validated catalog revision use `--consumer PATH` separately on
-   each clean checkout. Use `--preview NEW_DIRECTORY` only for rehearsal.
-   Verify the App credentials are available to each repository on main.
-   Qualify both branches and exercise maintenance before manual preparation.
-   Retire staging files only after both consumers use the published bundles.
+2. Since catalog 1.19.0, update the existing `composites/agentic/` bundles
+   directly. The initial renderer was a one-time migration. Check the actual
+   nested pins, commit each affected bundle separately, verify its catalog
+   jobs and confirm publication before upgrading consumers.
+3. Pin each consumer's three workflow files to the verified catalog commit.
+   Keep the five explicit development jobs and the product-specific JSON
+   inputs (`settings.json` for the runtime, `development.json` for the guest).
+   Validate the graph against the published `check/workflow-components` step.
+4. Verify App access on main and run maintenance in each repository. Require
+   both branch KVM jobs to succeed before dispatching manual releases.
 
 ## Verify the payload
 
