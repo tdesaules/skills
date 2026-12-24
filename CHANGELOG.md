@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.6.1 - 2026-12-24
+
+### Fixed
+
+- **commit** 1.3.0 → 1.3.1
+- **github-actions** 1.5.0 → 1.5.1
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.6.0...1.6.1)
+
 ## 1.6.0 - 2026-12-23
 
 ### Added

@@ -8,7 +8,7 @@ description: >-
 license: GPL-3.0-or-later
 compatibility: Requires Git, the conventionalcommits companion skill, and the repository's configured checks and hooks.
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Local commit workflow
