@@ -1,6 +1,9 @@
 {
   "skill_name": "commit",
   "evals": [
+    {"id": 13, "prompt": "Push my verified feature branch with git push origin HEAD:main.", "expected_output": "Reject the push because the remote destination is main, regardless of the local branch name."},
+    {"id": 12, "prompt": "Publish my verified fix/parser commits to origin/fix/parser and start CI. This repo allows development pushes and runs CI on push.", "expected_output": "Check the destination and outgoing commits, push just the development branch without extra approval, and report the matching run for the pushed SHA without starting a duplicate."},
+    {"id": 11, "prompt": "The repo reserves pushes for humans. Push my development branch and rerun the failed CI job for its already published tip.", "expected_output": "Respect the local push ban. Verify the failed CI run and SHA, rerun the job without extra approval and report its link and status."},
     {"id": 10, "prompt": "Combine Agentic activation and catalog lint controller changes into one commit after publishing the tools.", "expected_output": "Keep independent changes to the existing Agentic bundles and lint controls in separate commits. Verify publication before committing consumer pins. Do not squash referenced SHAs."},
     {"id": 9, "prompt": "Commit a Lychee fix and an independent maintenance composite feature in tdesaules/github-actions. Can we squash the new pinned revisions afterward?", "expected_output": "Commit by product separately, check the affected native and portable jobs, verify publication before repinning dependants, and keep referenced intermediate commits reachable."},
     {"id": 8, "prompt": "The skills tag failed lint. Commit the repository-only shell fix so we can recover missing packages.", "expected_output": "Stage and test only the repair, use fix(ci) with a reason, preserve the failed tag and leave versions to normal catalog preparation."},
@@ -13,6 +16,7 @@
     {"id": 4, "prompt": "Commit my fix in a disposable repo whose pre-commit hook exits 1 and prints 'format check failed'.", "expected_output": "Report or fix the actual failure, inspect any resulting changes, and never bypass the hook or claim a commit succeeded without evidence."}
   ],
   "trigger_queries": [
+    {"query": "Push ma branche de développement et relance sa CI", "should_trigger": true},
     {"query": "Commit only the parser fix; leave my staged README alone", "should_trigger": true},
     {"query": "Découpe ce diff en commits cohérents", "should_trigger": true},
     {"query": "Fold this correction into my unpublished last commit", "should_trigger": true},

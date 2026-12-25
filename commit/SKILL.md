@@ -2,8 +2,9 @@
 name: commit
 description: >-
   Use when staging or committing Git changes, completing implementation work with
-  proactive commits, splitting mixed diffs, or amending/fixing up unpublished local
-  history. Commit one logical unit at a time with a subject and why-body. Load
+  proactive commits, splitting mixed diffs, amending/fixing up unpublished local
+  history, or pushing development commits and running or rerunning their CI.
+  Commit one logical unit at a time with a subject and why-body. Load
   conventionalcommits first; message-only requests remain its scope.
 license: GPL-3.0-or-later
 compatibility: Requires Git, the conventionalcommits companion skill, and the repository's configured checks and hooks.
@@ -11,7 +12,7 @@ metadata:
   version: "1.3.1"
 ---
 
-# Local commit workflow
+# Commit workflow
 
 ## Scope
 
@@ -20,7 +21,21 @@ the task's changes without asking for routine approval. Include one logical unit
 per commit and a meaningful subject plus a body explaining why. Respect explicit
 review-only, proposal-only, or no-commit requests and repository restrictions.
 Stop on empty groups, secrets, unresolved hook/check failures, genuinely ambiguous
-ownership/splits, or a rewrite of published history. Pushing remains a separate task.
+ownership/splits, or a rewrite of published history.
+
+## Development pushes and CI
+
+Never push to `main` or the repository's default branch. Check the actual remote
+destination, including any refspec, even when working on a development branch.
+Unless repository or task instructions are stricter, you may push verified
+commits to the task's development branch without additional approval. Review
+outgoing commits and push only that branch, creating it or updating it by
+fast-forward. A local commit alone does not require a push.
+
+You may start or rerun CI without additional approval. Check the workflow,
+ref and commit SHA first; reuse a run already triggered by the push. Report
+the run link and observed status. This permission does not cover releases
+or deployments.
 
 For a Sortie ticket, publish only if the repository explicitly opts in and its
 workflow delegates publication. Use its configured publisher in the managed
