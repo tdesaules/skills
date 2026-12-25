@@ -111,4 +111,7 @@ uv run --with PyYAML==6.0.3 python tests/run.py
 ## Git
 
 Use Conventional Commits and the proactive workflow in `commit/SKILL.md` unless the
-request limits the task to review/proposal. **Never push**; the user pushes manually.
+request limits the task to review/proposal. **Never push to `main` or the default
+branch.** You may push verified commits to the task's development branch and
+start or rerun CI without additional approval. Never force-push. The `development`
+workflow runs on push only; rerun the existing run for the intended SHA.
