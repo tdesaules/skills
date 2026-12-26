@@ -108,7 +108,9 @@ downloaded archive's SHA-256 with the layer digest from the pinned manifest.
 
 ## Explicit component jobs
 
-Each consumer job calls exactly one remote composite. The planner discovers
+Each consumer job calls exactly one remote composite. All three workflows pin
+the commit of [github-actions 1.19.1](https://github.com/tdesaules/github-actions/releases/tag/1.19.1).
+The planner discovers
 `*/SKILL.md` but the graph is static: add a matching job in `development.yaml`
 when adding a skill. Set its literal name, source, version and condition, and
 add its `needs` entry and selected-or-skipped gate to both `publish` and
