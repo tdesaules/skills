@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-26
+
+### Added
+
+- allow development branch pushes and CI reruns
+
 ## 1.3.1 - 2026-12-24
 
 ### Fixed

@@ -9,7 +9,7 @@ description: >-
 license: GPL-3.0-or-later
 compatibility: Local validation requires actionlint; hosted execution and publication require GitHub access and appropriate runners/credentials.
 metadata:
-  version: "1.5.1"
+  version: "1.6.0"
 ---
 
 # GitHub Actions

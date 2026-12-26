@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.6.0 - 2026-12-26
+
+### Added
+
+- define signed native qualification reuse
+
 ## 1.5.1 - 2026-12-24
 
 ### Fixed
