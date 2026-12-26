@@ -82,6 +82,9 @@ Use the current contract below for new consumers.
   When migrating the catalog, use the [component rollout](references/catalog-qualification.md):
   one explicit `step-*` job with a native architecture matrix and one portable
   `composite-*` job per public composite. Publish the composite archive via ORAS.
+  The catalog may opt out of ARM64 on development topics only. For preparation
+  and tags require both platforms, freshly tested or covered by verified
+  [signed preparation evidence](references/catalog-qualification.md#signed-preparation-evidence).
   For catalog-only hosted tests, follow [native suites](references/catalog-qualification.md#component-owned-native-suites).
   Keep scenarios beside their image owner and regenerate literal routes offline.
 
