@@ -11,7 +11,7 @@ composite archives. Keep preparation artifact-first for the native images.
    from released changelog headings, not a custom action metadata property.
 2. `development.yaml` handles branch and tag pushes. Use `check → lint` then
    an explicit job per product. The step job `step-lint-lychee`, for example,
-   calls `composites/catalog/oci` with a two-row AMD64/ARM64 matrix.
+   calls `composites/catalog/oci` with a two-row AMD64/ARM64 matrix by default.
    Keep build, native tests, receipt checks, SPDX/CycloneDX, advisory Grype
    and artifact upload in the same architecture job. Do not count the global
    execution plan as a GitHub matrix. Respect the 256-row limit on every actual
@@ -43,6 +43,29 @@ composites separately, then run `uv run scripts/catalog_topology.py callers`
 and commit the workflow pins. Preserve the referenced SHAs.
 Do not activate the new graph against old images or infer hosted success from
 the local rehearsal.
+
+## Signed preparation evidence
+
+For `tdesaules/github-actions` only, cap publication fan-out at 20. This is
+a ceiling, not a reservation. Keep full selection on missing history. On
+non-main development branches only, `ENABLE_ARM64=false` permits AMD64 alone
+unless the diff names ARM64 or AArch64 paths. Unset means both platforms.
+Never use a branch run or a single-platform result as release evidence.
+
+After activating the published controllers, a tag may reuse the signed
+qualification from its direct parent’s manual preparation on `main`. A new
+preparation may reuse the previous annotated release’s preparation for
+unchanged inputs only. Recompute the diff including build context, shared
+dependencies, fixtures and test harness. Keep tag-specific tests fresh.
+
+Check the GitHub OIDC issuer, exact repository and `release.yaml` identity,
+successful run and attempt, source, tag lineage, component version, index
+and native digests, and checksums of the actual passing reports. Allow a
+skipped job only for its own verified pair. Retain provenance and original
+diagnostics. Missing, expired, corrupt or untrusted evidence means fresh
+qualification, not a failed security gate. Keep registry integrity checks
+and full publication inventory blocking. Before controller activation,
+keep the full native qualification path.
 
 ## Component-owned native suites
 
@@ -121,8 +144,9 @@ Use `source: candidate` for test entries consuming this run's build archives;
 for unchanged, metadata-only, scan-only, and tag verification entries. The two
 test flags are JSON booleans; at least one must be true. Every build entry must
 have a matching candidate test entry with both flags true. Prepare/publish must
-cover the complete expected component/platform set, testing and scanning reused
-published images as well as new candidates. A selected phase is never optional.
+cover the complete expected component/platform set. Test and scan new candidates
+and every published pair without valid signed preparation evidence.
+A selected phase is never optional.
 
 Empty matrices are `{"include":[]}`; gate the job before matrix expansion. Booleans
 in job outputs are strings, so compare to `'true'` rather than testing truthiness.
