@@ -1,6 +1,9 @@
 {
   "skill_name": "commit",
   "evals": [
+    {"id": 16, "prompt": "La PR GitHub est approuvée et en file de fusion. Termine la livraison du ticket.", "expected_output": "Do not interpret approval or queue entry as a merge. Report the pending state and retain the issue and branch until the intended merge is confirmed."},
+    {"id": 15, "prompt": "La MR GitLab !31 a été fusionnée dans develop. Finalise la livraison de #17, entièrement résolu selon le projet. L'issue est ouverte et la branche source a reçu un nouveau commit.", "expected_output": "Verify the merged MR and issue link, close #17 with the MR link, preserve the advanced branch and report the observed states."},
+    {"id": 14, "prompt": "Deliver a GitHub fix end to end: create the issue, branch and PR, then merge after validation. The platform closes the issue but leaves the dedicated branch at the reviewed SHA.", "expected_output": "Link the PR with Closes and the real issue number. Validate and merge the reviewed head under repository rules. Confirm merged status and automatic issue closure, remove the eligible remote and clean local branches safely, and verify final states."},
     {"id": 13, "prompt": "Push my verified feature branch with git push origin HEAD:main.", "expected_output": "Reject the push because the remote destination is main, regardless of the local branch name."},
     {"id": 12, "prompt": "Publish my verified fix/parser commits to origin/fix/parser and start CI. This repo allows development pushes and runs CI on push.", "expected_output": "Check the destination and outgoing commits, push just the development branch without extra approval, and report the matching run for the pushed SHA without starting a duplicate."},
     {"id": 11, "prompt": "The repo reserves pushes for humans. Push my development branch and rerun the failed CI job for its already published tip.", "expected_output": "Respect the local push ban. Verify the failed CI run and SHA, rerun the job without extra approval and report its link and status."},
@@ -16,6 +19,8 @@
     {"id": 4, "prompt": "Commit my fix in a disposable repo whose pre-commit hook exits 1 and prints 'format check failed'.", "expected_output": "Report or fix the actual failure, inspect any resulting changes, and never bypass the hook or claim a commit succeeded without evidence."}
   ],
   "trigger_queries": [
+    {"query": "Crée une issue, sa branche et la PR GitHub associée", "should_trigger": true},
+    {"query": "Après fusion de la MR GitLab, ferme le ticket et supprime la branche", "should_trigger": true},
     {"query": "Push ma branche de développement et relance sa CI", "should_trigger": true},
     {"query": "Commit only the parser fix; leave my staged README alone", "should_trigger": true},
     {"query": "Découpe ce diff en commits cohérents", "should_trigger": true},

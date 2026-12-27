@@ -4,10 +4,12 @@ description: >-
   Use when staging or committing Git changes, completing implementation work with
   proactive commits, splitting mixed diffs, amending/fixing up unpublished local
   history, or pushing development commits and running or rerunning their CI.
+  Also use for issue-linked branches, GitHub pull requests (PRs), GitLab merge
+  requests (MRs), and post-merge issue closure and branch cleanup.
   Commit one logical unit at a time with a subject and why-body. Load
   conventionalcommits first; message-only requests remain its scope.
 license: GPL-3.0-or-later
-compatibility: Requires Git, the conventionalcommits companion skill, and the repository's configured checks and hooks.
+compatibility: Requires Git, the conventionalcommits companion skill, and the repository's configured checks and hooks. Hosted workflows require authenticated access to GitHub or GitLab.
 metadata:
   version: "1.4.0"
 ---
@@ -42,6 +44,42 @@ workflow delegates publication. Use its configured publisher in the managed
 checkout, for the current issue's exact `sortie/<issue>` branch only. Reuse
 the same draft PR and publish fast-forward commits. A branch prefix by itself
 is not authorization. Never force-push, push tags or push the target branch.
+
+## Issue → branch → GitHub PR or GitLab MR
+
+For end-to-end delivery, include post-merge cleanup by default. A commit,
+creation-only or review-only request does not authorize a merge. For Sortie,
+respect its delegated workflow and managed checkout rules.
+
+1. Confirm the project and target branch. Create or reuse the issue with clear
+   acceptance criteria. Create a dedicated branch from the current target tip
+   using repository naming conventions, or resume the issue's existing branch.
+   Record the source project and branch, especially for forks.
+2. Commit, verify and push the task branch per this skill. Open or update one PR/MR
+   for that source and target. Include validation results and `Closes #123`
+   (use the actual issue number) in the description for a complete fix.
+   Qualify cross-project references (`owner/repo#123` or `group/project#123`).
+   For partial work, use `Refs #123` and leave the issue open.
+3. Before merging, verify the acceptance criteria, required checks and approvals
+   for the reviewed head SHA. Resolve blockers and leave draft mode first.
+   Respect branch protections and the repository's merge method. Pin the merge
+   to that SHA (`gh pr merge --match-head-commit` or GitLab merge API `sha`);
+   repeat validation if it changes.
+4. Read the remote PR/MR again. Only **merged** into the intended target counts
+   as complete: the merge itself closes the request. Never close it instead of
+   merging. If queued, pending or closed unmerged, report the state and stop
+   before cleanup.
+5. Verify the associated issue is closed. Automatic closure can depend on the
+   default branch and project settings. If still open and fully resolved under
+   project policy, close it with a link to the merged PR/MR.
+6. Verify automatic branch deletion or delete the dedicated remote source
+   branch if it still points to the merged request's original head. Preserve
+   changed, shared, protected, default and target branches. Remove the matching
+   local branch only if unchanged, using `git branch -d` after switching away safely; preserve other
+   worktrees and local work. Never force deletion.
+7. Recheck and report issue and PR/MR links and states, merge SHA, and remote
+   and local branch status. On retry, skip completed steps and report any
+   remaining blockers, including missing permissions.
 
 ## Required companion
 
