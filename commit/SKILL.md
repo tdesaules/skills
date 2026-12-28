@@ -11,7 +11,7 @@ description: >-
 license: GPL-3.0-or-later
 compatibility: Requires Git, the conventionalcommits companion skill, and the repository's configured checks and hooks. Hosted workflows require authenticated access to GitHub or GitLab.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Commit workflow

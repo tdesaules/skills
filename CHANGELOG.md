@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.8.0 - 2026-12-28
+
+### Added
+
+- **commit** 1.4.0 → 1.5.0
+
+[Full changelog](https://github.com/tdesaules/skills/compare/1.7.0...1.8.0)
+
 ## 1.7.0 - 2026-12-26
 
 ### Added

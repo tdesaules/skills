@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.0 - 2026-12-28
+
+### Added
+
+- manage GitHub PR and GitLab MR lifecycles
+
 ## 1.4.0 - 2026-12-26
 
 ### Added
