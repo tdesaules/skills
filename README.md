@@ -27,7 +27,7 @@ read the instructions and resolve relative references directly.
 | Skill | Scope |
 | --- | --- |
 | [chezmoi](chezmoi/SKILL.md) | Managed dotfiles, templates, scripts, preview/apply |
-| [commit](commit/SKILL.md) | Proactive commits, required why-body, unpublished history, development pushes and CI; requires conventionalcommits |
+| [commit](commit/SKILL.md) | Proactive commits, required why-body, unpublished history, development pushes, CI, GitHub PRs and GitLab MRs through issue closure and branch cleanup; requires conventionalcommits |
 | [conventionalcommits](conventionalcommits/SKILL.md) | Message types, scopes, breaking changes; no Git mutation |
 | [container](container/SKILL.md) | OCI builds, Compose, Quadlet, runtime diagnosis |
 | [devenv](devenv/SKILL.md) | QEMU/Fedora CoreOS via the .devenv Git submodule, local config.k, Task integration and VM lifecycle |
